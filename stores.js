@@ -101,6 +101,14 @@
   region.addEventListener('change', search);
   $('form').addEventListener('submit', (e) => { e.preventDefault(); clearTimeout(wait); search(); });
   more.addEventListener('click', () => { limit += 30; draw(); });
+  // 내 위치와 가까운 매장 다섯 곳이 함께 보이게 맞춘다
+  const around = () => {
+    if (!map) return;
+    const at = new naver.maps.LatLng(me.y, me.x);
+    if (meMark) meMark.setPosition(at);
+    else meMark = new naver.maps.Marker({ map, position: at, clickable: false, icon: { content: '<div class="here"></div>', anchor: new naver.maps.Point(10, 10) } });
+    fit([{ ...me }, ...shown.slice(0, 5)]);
+  };
   near.addEventListener('click', () => {
     if (!navigator.geolocation) { count.textContent = '이 브라우저에서는 위치를 확인할 수 없습니다. 지역으로 찾아 주세요.'; return; }
     count.textContent = '위치를 확인하고 있습니다.';
@@ -108,13 +116,11 @@
       me = { y: coords.latitude, x: coords.longitude };
       input.value = region.value = '';
       search();
-      if (!map) return;
-      const at = new naver.maps.LatLng(me.y, me.x);
-      if (!meMark) meMark = new naver.maps.Marker({ map, position: at, clickable: false, icon: { content: '<div class="here"></div>', anchor: new naver.maps.Point(10, 10) } });
-      fit([{ ...me }, ...shown.slice(0, 5)]);
+      around();
     }, () => { count.textContent = '위치를 확인하지 못했습니다. 브라우저의 위치 허용을 확인하거나 지역으로 찾아 주세요.'; }, { timeout: 10000 });
   });
   draw();
+  if (location.hash === '#near') near.click();  // 첫 화면의 가까운 매장 찾기로 들어온 경우
 
   const off = () => { map = null; box.classList.add('nomap'); };
   const late = setTimeout(off, 12000);
@@ -126,7 +132,7 @@
     naver.maps.Event.addListener(map, 'idle', marksOn);
     naver.maps.Event.once(map, 'init', marksOn);  // 처음 열릴 때는 idle이 오지 않는다
     setTimeout(() => { if (!marks.length) marksOn(); }, 1500);
-    if (shown !== all) fit(shown);
+    if (me && !input.value && !region.value) around(); else if (shown !== all) fit(shown);
   });
   const js = el('script');
   js.src = `https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=${box.dataset.key}&callback=mapReady`;
