@@ -754,6 +754,7 @@ figure{margin:0}blockquote{margin:0}cite{font-style:normal}
 .ans th,.ans td{padding:15px clamp(10px,2vw,26px);border-bottom:1px solid var(--line)}
 .ans th small{display:block;margin-top:3px;font-size:14px;font-weight:400;color:#565c73}
 .ans thead th{background:var(--sea);color:#fff}.ans tfoot th,.ans tfoot td{background:var(--moon);font-weight:700;font-size:20px}
+@media (max-width:600px){.ans .two{font-size:14px}.ans .two th,.ans .two td{padding:13px 6px}.ans .two th small{font-size:12px}.ans .two thead th{white-space:nowrap}.ans .two tfoot th,.ans .two tfoot td{padding-block:17px;font-size:15px}}
 .ans .sms{margin:0 0 30px;border-radius:18px}
 .motion .sms blockquote{animation:none}
 .desk{margin-top:clamp(76px,7.4vw,140px);padding:clamp(64px,6vw,110px) 0;background:linear-gradient(120deg,#0a0f29,#1b2963);color:#fff;overflow:hidden}
