@@ -431,6 +431,8 @@ html:not(.motion) .rail .stick{overflow-x:auto}
 .cost small{display:block;margin-top:4px;font-size:14px;font-weight:400;color:#565c73}
 .cost thead th{background:var(--sea);color:#fff;border:0;font:600 16px/1.4 var(--head)}
 .cost tfoot th,.cost tfoot td{background:var(--moon);border:0;padding-block:22px;font:700 clamp(19px,1.8vw,26px)/1.3 var(--head)}
+.cost h3{margin:clamp(44px,4.6vw,72px) 0 0;font-size:clamp(20px,1.8vw,26px)}.cost h3+.unit{margin:0 0 14px}
+.cost .reg{border-top:2px solid var(--sea)}.cost .reg td{font-weight:700}
 .cost ul{margin:22px 0 0;padding-left:18px;font-size:15px;line-height:1.8}
 .steps{padding:clamp(80px,8vw,150px) 0}
 .steps ol{list-style:none;margin:clamp(44px,5vw,84px) 0 0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:44px clamp(20px,3.4vw,60px)}
