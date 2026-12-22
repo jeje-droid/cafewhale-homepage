@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>만월경</title>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search), path = location.pathname, hash = location.hash;
+  var pages = { brand: 'brand.html', tech: 'tech.html', menu: 'menu.html', store: 'stores.html', franchise: 'franchise.html' };
+  var to = pages[q.get('co_id')] || '';
+  if (q.get('co_id') === 'brand' && hash.indexOf('#con5') === 0) to = 'franchise.html';
+  if (path.indexOf('/bbs/board.php') === 0 && /menu/.test(q.get('bo_table') || '')) to = 'menu.html';
+  if (path.indexOf('/invest.php') === 0) to = 'franchise.html';
+  location.replace('/' + to);
+})();
+</script>
+<noscript><meta http-equiv="refresh" content="0;url=/"></noscript>
+</head>
+<body><p><a href="/">만월경 홈페이지로 이동</a></p></body>
+</html>
