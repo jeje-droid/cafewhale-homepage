@@ -124,6 +124,8 @@
     box.classList.remove('nomap');
     map = new naver.maps.Map(canvas, { center: new naver.maps.LatLng(36.4, 127.8), zoom: 7, minZoom: 6, mapDataControl: false, scaleControl: false, zoomControl: true, zoomControlOptions: { position: naver.maps.Position.TOP_RIGHT, style: naver.maps.ZoomControlStyle.SMALL } });
     naver.maps.Event.addListener(map, 'idle', marksOn);
+    naver.maps.Event.once(map, 'init', marksOn);  // 처음 열릴 때는 idle이 오지 않는다
+    setTimeout(() => { if (!marks.length) marksOn(); }, 1500);
     if (shown !== all) fit(shown);
   });
   const js = el('script');
