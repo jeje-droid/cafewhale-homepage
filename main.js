@@ -154,15 +154,31 @@
     turn.textContent = on ? '한글로 보기' : '고래어로 보기';
   });
 
+  // 안내 음성. 한 번에 하나만 재생한다
+  const talk = document.querySelectorAll('[data-voice]');
+  if (talk.length) {
+    const voice = new Audio();
+    voice.preload = 'none';
+    let now = null;
+    const mark = () => talk.forEach((b) => b.setAttribute('aria-pressed', String(b === now && !voice.paused && !voice.ended)));
+    ['play', 'pause', 'ended', 'error'].forEach((e) => voice.addEventListener(e, mark));
+    talk.forEach((b) => b.addEventListener('click', () => {
+      if (b === now && !voice.paused) { voice.pause(); return; }
+      now = b;
+      voice.src = b.dataset.voice;
+      voice.play().catch(mark);
+    }));
+  }
+
   document.querySelectorAll('.stack article').forEach((a, i) => a.style.setProperty('--i', i));
   if (calm) return;
 
   // 화면에 들어오면 나타나는 요소 [고르기, 방향]
   const enter = [
-    ['.hero-copy > h1, .hero-copy > p, .whisper, .best h2, .all h2, .why-head > *, .tag, .mid, .vision h2, .interior > h2, .history header > *, .rail h2, .crema .wrap > div > *, .note, .ask .call, .year li, .whale h2, .whale p', ''],
+    ['.hero-copy > h1, .hero-copy > p, .whisper, .best h2, .all h2, .why-head > *, .tag, .mid, .vision h2, .interior > h2, .history header > *, .rail h2, .crema .wrap > div > *, .note, .ask .call, .year li, .newapp .en, .newapp h2, .newapp h2 + p, .hello h3, .hello h3 + p, .duo dl div, .owner h3, .whale h2, .whale p', ''],
     ['.leaf.sea, .gold > img:first-child, .gold > .cozy, .crema img, .help article:first-child', 'left'],
     ['.leaf.moon, .gold > div:not(.cozy), .gold > img:last-child, .help article:last-child', 'right'],
-    ['.cost table, .arches li, .grid img, .cards article, .why article, .steps li, .feature, .tube, .wide, .spread, .years h3', 'zoom'],
+    ['.screen, .voices li, .duo figure, .quotes li, .cost table, .arches li, .grid img, .cards article, .why article, .steps li, .feature, .tube, .wide, .spread, .years h3', 'zoom'],
   ];
   const seen = new IntersectionObserver((es) => es.forEach(({ target: t, isIntersecting }) => {
     if (!isIntersecting) return;
