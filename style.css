@@ -422,6 +422,16 @@ html:not(.motion) .rail .stick{overflow-x:auto}
 .stack i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--moon);box-shadow:0 0 0 6px #f6ce5455;font:700 15px/1 var(--head)}
 .stack h3{margin:26px 0 14px;font-size:clamp(25px,2.1vw,38px);font-weight:700}
 .stack .pill{margin-top:26px;min-height:48px;padding:0 28px}
+.cost{padding:clamp(80px,8vw,150px) 0 0}
+.cost .wrap{max-width:980px}
+.cost .unit{margin:clamp(36px,4vw,64px) 0 14px;text-align:right;font-size:15px}
+.cost table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.cost th{text-align:left;font-weight:600}.cost td,.cost th+th{text-align:right;white-space:nowrap}
+.cost th,.cost td{padding:18px clamp(16px,3vw,36px);border-bottom:1px solid var(--line);line-height:1.4}
+.cost small{display:block;margin-top:4px;font-size:14px;font-weight:400;color:#565c73}
+.cost thead th{background:var(--sea);color:#fff;border:0;font:600 16px/1.4 var(--head)}
+.cost tfoot th,.cost tfoot td{background:var(--moon);border:0;padding-block:22px;font:700 clamp(19px,1.8vw,26px)/1.3 var(--head)}
+.cost ul{margin:22px 0 0;padding-left:18px;font-size:15px;line-height:1.8}
 .steps{padding:clamp(80px,8vw,150px) 0}
 .steps ol{list-style:none;margin:clamp(44px,5vw,84px) 0 0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:44px clamp(20px,3.4vw,60px)}
 .steps li{position:relative;text-align:center}
@@ -509,7 +519,7 @@ html:not(.motion) .rail .stick{overflow-x:auto}
   .motion .story .hanja{margin:48px 0 28px}.motion .story .hanja br{display:none}.motion .story .worth{margin-top:32px}
   .story .hanja{margin-top:48px}
   .flip .back{border-radius:200px;background-size:auto 100%;background-color:#f6d66b;background-repeat:no-repeat}
-  .sub nav{padding:0 4px;font-size:14px}.sub a{padding:16px 4px}
+  .sub nav{padding:0 4px;font-size:14px}.sub a{padding:16px 3px}
   .history header,.year{grid-template-columns:1fr;gap:18px}
   .years::before,.years::after{left:0}
   .year{padding-left:26px}
