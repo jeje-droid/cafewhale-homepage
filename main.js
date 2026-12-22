@@ -154,31 +154,68 @@
     turn.textContent = on ? '한글로 보기' : '고래어로 보기';
   });
 
-  // 안내 음성. 한 번에 하나만 재생한다
-  const talk = document.querySelectorAll('[data-voice]');
-  if (talk.length) {
-    const voice = new Audio();
-    voice.preload = 'none';
-    let now = null;
-    const mark = () => talk.forEach((b) => b.setAttribute('aria-pressed', String(b === now && !voice.paused && !voice.ended)));
-    ['play', 'pause', 'ended', 'error'].forEach((e) => voice.addEventListener(e, mark));
-    talk.forEach((b) => b.addEventListener('click', () => {
-      if (b === now && !voice.paused) { voice.pause(); return; }
-      now = b;
-      voice.src = b.dataset.voice;
-      voice.play().catch(mark);
+  // 머신 모형의 시점을 고른 곳으로 옮긴다
+  const aim = (rig, key) => {
+    const spot = [...rig.querySelectorAll('.spot')].find((s) => (s.dataset.part || s.hash.slice(1)) === key);
+    const [x, y, z] = spot ? spot.dataset.cam.split(' ') : [50, 50, 1];
+    rig.dataset.at = spot ? key : 'all';
+    if (key === 'screen' || key === 'remote') embed(rig.querySelector('.live'));
+    const w = rig.querySelector('.world').style;
+    w.setProperty('--cx', `${x}%`); w.setProperty('--cy', `${y}%`); w.setProperty('--cs', z);
+  };
+  const lab = document.getElementById('lab');
+  if (lab) {
+    const rig = lab.querySelector('.rig');
+    const panes = [...lab.querySelectorAll('.pane')];
+    const open = (key, move) => {
+      const to = panes.find((p) => p.dataset.pane === key) || panes[0];
+      panes.forEach((p) => p.classList.toggle('on', p === to));
+      aim(rig, to.dataset.pane);
+      if (move && (lab.getBoundingClientRect().top < -40 || innerWidth <= 900)) scrollTo({ top: scrollY + lab.getBoundingClientRect().top - document.querySelector('.top').offsetHeight, behavior: calm ? 'auto' : 'smooth' });
+    };
+    lab.querySelectorAll('[data-part]').forEach((b) => b.addEventListener('click', () => {
+      open(b.dataset.part, true);
+      history.replaceState(null, '', b.dataset.part === 'all' ? location.pathname : `#${b.dataset.part}`);
+      const h = lab.querySelector('.pane.on :is(h1,h2)');
+      h.tabIndex = -1;
+      h.focus({ preventScroll: true });
     }));
+    const fromHash = () => {
+      const key = location.hash.slice(1);
+      const known = panes.some((p) => p.dataset.pane === key);
+      if (known || !lab.querySelector('.pane.on')) open(known ? key : 'all');
+      if (known) scrollTo({ top: 0, behavior: 'instant' });
+    };
+    fromHash();
+    addEventListener('hashchange', fromHash);
+    addEventListener('load', fromHash);
   }
 
-  document.querySelectorAll('.stack article').forEach((a, i) => a.style.setProperty('--i', i));
+  // 실제 앱 체험 화면(kiosk/)을 1280x720으로 띄워 자리에 맞게 줄인다
+  const embed = (box) => {
+    if (box.querySelector('iframe')) return;
+    const f = document.createElement('iframe');
+    f.src = 'kiosk/index.html';
+    f.title = '만월경 머신 앱 체험';
+    f.addEventListener('load', () => box.classList.add('ready'));
+    new ResizeObserver(() => box.style.setProperty('--fit', box.clientWidth / 1280)).observe(box);
+    box.append(f);
+  };
+  document.querySelectorAll('[data-app=now]').forEach((box) => new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); embed(box); } }, { rootMargin: '400px' }).observe(box));
+  const wideApp = document.querySelector('.wide-app');
+  if (wideApp) {
+    document.querySelector('.full').addEventListener('click', () => { wideApp.showModal(); embed(wideApp.querySelector('.app')); });
+    wideApp.querySelector('.shut').addEventListener('click', () => wideApp.close());
+  }
+
   if (calm) return;
 
   // 화면에 들어오면 나타나는 요소 [고르기, 방향]
   const enter = [
-    ['.hero-copy > h1, .hero-copy > p, .whisper, .best h2, .all h2, .why-head > *, .tag, .mid, .vision h2, .interior > h2, .history header > *, .rail h2, .crema .wrap > div > *, .note, .ask .call, .year li, .newapp .en, .newapp h2, .newapp h2 + p, .hello h3, .hello h3 + p, .duo dl div, .owner h3, .whale h2, .whale p', ''],
+    ['.main h1, .main p, .whisper, .best h2, .all h2, .why-head > *, .tag, .mid, .vision h2, .interior > h2, .history header > *, .rail h2, .crema .wrap > div > *, .note, .ask .call, .year li, .try h2, .try h2 + p, .next h2, .qa header, .qa .big, .qa .big + p, .ans details, .desk h2, .desk .can div, .owner h3, .whale h2, .whale p', ''],
     ['.leaf.sea, .gold > img:first-child, .gold > .cozy, .crema img, .help article:first-child', 'left'],
     ['.leaf.moon, .gold > div:not(.cozy), .gold > img:last-child, .help article:last-child', 'right'],
-    ['.screen, .voices li, .duo figure, .quotes li, .cost table, .arches li, .grid img, .cards article, .why article, .steps li, .feature, .tube, .wide, .spread, .years h3', 'zoom'],
+    ['.till, .ans .sms, .quotes li, .arches li, .grid img, .cards article, .why article, .steps li, .feature, .tube, .wide, .spread, .years h3', 'zoom'],
   ];
   const seen = new IntersectionObserver((es) => es.forEach(({ target: t, isIntersecting }) => {
     if (!isIntersecting) return;
@@ -220,6 +257,24 @@
     const r = stage.getBoundingClientRect();
     scrollTo({ top: scrollY + r.top - top.offsetHeight + (r.height - innerHeight + top.offsetHeight) * (i + 0.5) / 3, behavior: 'smooth' });
   }));
+  const tour = document.querySelector('.show');
+  let act = -1;
+  const setAct = (p) => {
+    const n = Math.min(3, Math.floor(p * 4));
+    if (n === act) return;
+    act = n;
+    tour.querySelectorAll('.acts article').forEach((a, i) => a.classList.toggle('on', i === n));
+    aim(tour.querySelector('.rig'), ['all', 'screen', 'owner', 'customer'][n]);
+  };
+  // 큰 금액은 화면에 들어올 때 올라간다
+  const count = new IntersectionObserver((es) => es.forEach(({ target: b, isIntersecting }) => {
+    if (!isIntersecting) return;
+    count.unobserve(b);
+    const end = b.textContent, max = Number(end.replace(/,/g, '')), t0 = performance.now();
+    const run = (t) => { const p = Math.min(1, Math.max(0, (t - t0) / 1300)); b.textContent = p < 1 ? Math.round(max * (1 - (1 - p) ** 4)).toLocaleString('ko-KR') : end; if (p < 1) requestAnimationFrame(run); };
+    requestAnimationFrame(run);
+  }), { threshold: 0.6 });
+  document.querySelectorAll('[data-count]').forEach((b) => count.observe(b));
   let busy = false;
   const frame = () => {
     const hh = top.offsetHeight;
@@ -233,6 +288,7 @@
       if (next !== v) moving = true;
       it.el.style.setProperty(name, next.toFixed(4));
       if (it.el === stage) setStep(next);
+      if (it.el === tour) setAct(next);
     });
     busy = moving;
     if (moving) requestAnimationFrame(frame);

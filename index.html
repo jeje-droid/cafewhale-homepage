@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=1222g">
 <script>(c=>{c.add("js");matchMedia("(prefers-reduced-motion: reduce)").matches||c.add("motion")})(document.documentElement.classList)</script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Organization","name":"주식회사 만월경","alternateName":"카페, 만월경","url":"https://cafewhale.com/","logo":"https://cafewhale.com/assets/icon.png","telephone":"+82-1533-7025","address":{"@type":"PostalAddress","addressCountry":"KR","addressLocality":"서울 서초구","streetAddress":"신반포로47길 5"}}
@@ -28,37 +28,25 @@
 <body class="page-index">
 <a class="skip" href="#main">본문으로 건너뛰기</a>
 
-<section class="intro" data-out aria-label="시작 화면">
-  <div class="scene" aria-hidden="true"><img class="view-sea" src="assets/winter-sea.jpg" width="2400" height="1350" alt="" fetchpriority="high"><img class="moonpath" src="assets/moonpath.png" width="1000" height="405" alt=""></div>
-  <canvas class="snow" aria-hidden="true"></canvas>
-  <a class="side side-brand" href="brand.html"><strong>BRAND</strong><span>브랜드</span></a>
-  <a class="side side-fran" href="franchise.html"><strong>FRANCHISE</strong><span>창업 안내</span></a>
-  <a class="orb" href="#main" aria-label="홈페이지 본문 보기"><i class="orbit"></i><img src="assets/icon.png" width="256" height="237" alt=""><img src="assets/wordmark.png" width="425" height="186" alt="카페, 만월경"></a>
-</section>
 <header class="top"><div class="bar"><a class="logo" href="index.html"><img src="assets/logo.png" width="630" height="186" alt="카페, 만월경 홈"></a>
 <button class="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="메뉴 열기"><i></i><i></i></button>
-<nav id="nav" aria-label="주 메뉴"><a href="brand.html">BRAND</a><a href="tech.html">TECH</a><a href="menu.html">MENU</a><a href="franchise.html">FRANCHISE</a><a href="https://map.naver.com/p/search/%EC%B9%B4%ED%8E%98%EB%A7%8C%EC%9B%94%EA%B2%BD" target="_blank" rel="noopener">STORE</a><a href="https://owner.cafewhale.com/">점주 웹</a><a class="mall" href="https://smartstore.naver.com/cafewhale" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 3h3.4l.7 3H22l-2.2 9.2H7.2L3.6 5H1zM8 17a2 2 0 1 1 0 4 2 2 0 0 1 0-4m10 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4"/></svg>ONLINE STORE</a></nav></div></header>
+<nav id="nav" aria-label="주 메뉴"><a href="franchise.html">창업</a><a href="tech.html">머신과 앱</a><a href="menu.html">메뉴</a><a href="brand.html">브랜드</a><a href="stores.html">매장 찾기</a><span class="aside"><a href="https://owner.cafewhale.com/">점주 웹</a><a class="mall" href="https://smartstore.naver.com/cafewhale" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 3h3.4l.7 3H22l-2.2 9.2H7.2L3.6 5H1zM8 17a2 2 0 1 1 0 4 2 2 0 0 1 0-4m10 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4"/></svg>온라인 몰</a></span></nav></div></header>
 <main id="main">
-<section class="hero">
-  <div class="hero-copy">
-    <h1 class="dot"><b>맛볼 가치</b>가 있는 커피, <br><b>머물 가치</b>가 있는 공간</h1>
-    <p>수면 위로 뛰어오르는 혹등고래처럼 <br>우리는 오늘도 집 밖으로, <strong>카페 문을 열고 나아갑니다.</strong></p>
-    <p>만월경은 커피 한 잔이 세상으로 내딛는 당신의 발걸음에 <br>힘을 훅, 불어넣길 바랍니다.</p>
-    <div class="count" aria-hidden="true"><span id="now">1</span><i>/</i><span>3</span></div>
-    <div class="hero-foot" aria-hidden="true"><svg viewBox="0 0 460 24" preserveAspectRatio="none"><path d="M0 7c80 12 150-4 230 0s150 8 230 2M0 16c80 12 150-4 230 0s150 8 230 2"/></svg>CAFE MANWOLGYUNG</div>
+<section class="main"><div class="reel"><img src="assets/cup-night.jpg" width="2171" height="724" alt="고래와 파도가 그려진 카페, 만월경 컵" fetchpriority="high"></div><canvas class="snow" aria-hidden="true"></canvas><div class="wrap">
+  <h1><b>맛볼 가치</b>가 있는 커피, <br><b>머물 가치</b>가 있는 공간</h1>
+  <p class="go"><a class="pill" href="stores.html">가까운 매장 찾기</a><a class="pill clear" href="franchise.html">창업 알아보기</a></p>
+</div></section>
+<section class="pour"><video data-play muted loop playsinline preload="none" poster="assets/crema-cup.jpg" aria-label="크레마가 덮인 만월경 커피"><source src="assets/crema.mp4" type="video/mp4"></video><div class="wrap"><h2>주문하면 바로 갈아 <br><b>한 잔씩 내립니다.</b></h2><p>원두량과 추출량을 1g, 1ml 단위로 맞춥니다.</p></div></section>
+<section class="show" data-pin><div class="stick">
+  <div class="acts">
+    <article><h2>머신도, 앱도 <br><b>새로워졌습니다.</b></h2><p>손님은 새 화면에서 주문하고, 점주님은 휴대폰으로 매장을 봅니다. 12월에는 고객 앱도 나옵니다.</p></article>
+    <article><p class="en">새 머신 앱</p><h2>음료를 만드는 동안에도 <br><b>다음 주문을 받습니다.</b></h2><p>제조 순서와 남은 시간을 화면에 보여주고, 접수한 순서대로 이어서 만듭니다.</p><a class="pill" href="tech.html#try">머신 사용해보기</a></article>
+    <article><p class="en">점주 웹</p><h2>매장에 없어도 <br><b>매장이 보입니다.</b></h2><p>오늘 매출과 머신 상태를 휴대폰으로 확인하고, 필요하면 머신 화면을 원격으로 직접 누릅니다. 이상이 생기면 문자로 먼저 알려드립니다.</p><a class="pill" href="tech.html#owner">점주 웹 살펴보기</a></article>
+    <article><p class="en">고객 앱 <small>12월 출시</small></p><h2>가까운 매장과 포인트를 <br><b>휴대폰에서.</b></h2><p>가까운 매장을 지도에서 찾고, 그동안 쌓은 포인트도 한눈에 봅니다.</p><a class="pill" href="tech.html#customer">고객 앱 미리보기</a></article>
   </div>
-  <div class="slides" id="slides">
-    <img class="on" src="assets/table.jpg" width="1200" height="750" alt="나무 식탁에 놓인 커피와 쿠키, 파운드케이크" fetchpriority="high">
-    <img src="assets/hero-coffee.jpg" width="1000" height="844" alt="만월경 커피" loading="lazy">
-    <img src="assets/moonlight.jpg" width="724" height="536" alt="파란 의자가 놓인 만월경 매장" loading="lazy">
-    <div class="arrows"><button type="button" id="prev" aria-label="이전 사진">‹</button><button type="button" id="next" aria-label="다음 사진">›</button></div>
-  </div>
-</section>
+  <div class="bay"><div class="rig" data-at="all"><span class="orbmoon"></span><div class="world"><span class="body"><img src="assets/cut/machine.png" width="600" height="1117" alt="고래 꼬리가 그려진 만월경 커피머신"><span class="kio" role="img" aria-label="눈이 내리는 겨울 장식의 만월경 키오스크 메뉴 화면"><img class="base" src="assets/kio-base.jpg" width="1600" height="900" alt="" loading="lazy"><img class="ad ad1" src="assets/kio-ad1.jpg" alt="" loading="lazy"><img class="ad ad2" src="assets/kio-ad2.jpg" alt="" loading="lazy"><img class="ad ad3" src="assets/kio-ad3.jpg" alt="" loading="lazy"><img class="ksnow" src="assets/kio-snow.png" alt="" loading="lazy"><img class="trail" src="assets/kio-trail.png" alt="" loading="lazy"><img class="sleigh" src="assets/kio-sleigh.png" alt="" loading="lazy"><img class="lights" src="assets/kio-lights.svg" alt="" loading="lazy"><i class="fall"></i></span><span class="live" data-app></span><span class="sound"><i></i><i></i><i></i></span></span><span class="shot-c"><img src="assets/customer-map.jpg" width="686" height="1486" alt="고객 앱에서 개포를 검색해 가까운 만월경 매장 두 곳이 지도에 나온 화면"></span><span class="shot-o"><img src="assets/owner-machine.png" width="1179" height="624" alt="점주 웹의 머신 상태 화면. 추출부, 그라인더, 펌프, 도어의 최근 측정값이 보인다"></span><a class="spot at-l" href="tech.html#screen" data-cam="50.3 24 2.3" style="--y:22%;--line:35.4%" aria-label="새 머신 앱 자세히 보기"><b>1</b><span>새 머신 앱</span><i></i></a><a class="spot at-l" href="tech.html#voice" data-cam="50.3 36 2.1" style="--y:37%;--line:79.2%" aria-label="안내 음성 자세히 보기"><b>2</b><span>안내 음성</span><i></i></a><a class="spot at-l" href="tech.html#brew" data-cam="50.3 51 2.7" style="--y:52%;--line:79.2%" aria-label="추출 자세히 보기"><b>3</b><span>추출</span><i></i></a><a class="spot at-l" href="tech.html#care" data-cam="50.3 70 1.6" style="--y:67%;--line:79.2%" aria-label="점검과 문자 자세히 보기"><b>4</b><span>점검과 문자</span><i></i></a><a class="spot at-r" href="tech.html#owner" data-cam="88 18 3.6" style="--y:8%;--line:0.0%" aria-label="점주 웹 자세히 보기"><b>5</b><span>점주 웹</span></a><a class="spot at-r" href="tech.html#remote" data-cam="50.3 24 1.9" style="--y:31%;--line:31.7%" aria-label="원격 시스템 자세히 보기"><b>6</b><span>원격 시스템</span><i></i></a><a class="spot at-r" href="tech.html#customer" data-cam="87.6 67.5 2.25" style="--y:43.5%;--line:0.0%" aria-label="고객 앱 자세히 보기"><b>7</b><span>고객 앱</span></a></div></div></div>
+</div></section>
 
-<section class="leaves wrap">
-  <a class="leaf sea" href="https://smartstore.naver.com/cafewhale" target="_blank" rel="noopener"><span><strong>카페, 만월경 <b>온라인 몰</b></strong><small>네이버 스마트스토어에서 <br>만월경의 상품을 만나보세요.</small></span><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 3h3.4l.7 3H22l-2.2 9.2H7.2L3.6 5H1zM8 17a2 2 0 1 1 0 4 2 2 0 0 1 0-4m10 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4"/></svg></i></a>
-  <a class="leaf moon" href="https://map.naver.com/p/search/%EC%B9%B4%ED%8E%98%EB%A7%8C%EC%9B%94%EA%B2%BD" target="_blank" rel="noopener"><span><strong><b>가까운 매장</b> 찾기</strong><small>네이버 지도에서 <br>근처의 만월경을 찾아보세요.</small></span><i><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 1.5a8 8 0 0 1 8 8c0 5.6-8 13-8 13s-8-7.4-8-13a8 8 0 0 1 8-8m0 4.8a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4"/></svg></i></a>
-</section>
 <p class="whisper">손 닿을 거리, 당신만의 작은 바다. <br><strong>카페, 만월경에서 쉬어가세요.</strong></p>
 
 <section class="drinks" data-y aria-label="만월경 음료">
@@ -78,20 +66,6 @@
   <p class="center"><a class="pill" href="menu.html">VIEW MORE</a></p>
 </section>
 
-<section class="newapp"><div class="wrap">
-  <div><p class="en">NEW APP</p><h2>음료를 만드는 동안에도 <br><b>다음 주문을 받습니다.</b></h2><p>새 머신 앱은 앞 음료를 만드는 중에도 주문과 결제를 받고, 접수한 순서대로 이어서 만듭니다.</p><a class="pill" href="https://newapp.cafewhale.com/#app-experience" target="_blank" rel="noopener">주문 화면 눌러보기</a></div>
-  <img class="screen" src="assets/app-making.jpg" width="1400" height="546" alt="왼쪽에는 103번 헤이즐넛 카페라떼 제조 상황, 오른쪽에는 다음 주문을 위한 커피 메뉴가 보이는 키오스크 화면" loading="lazy">
-  <div class="hello"><h3>아침과 새벽의 인사가 다릅니다.</h3><p>인사부터 결제, 제조와 픽업까지 안내 음성 80가지를 하나의 목소리로 새로 담았습니다. 눌러서 들어보세요.</p>
-  <ul class="voices"><li><button type="button" data-voice="assets/voice/bye_morning_2.wav" aria-pressed="false"><i aria-hidden="true"></i><span><small>아침</small>좋은 아침이에요. 오늘 하루도 힘내세요.</span></button></li><li><button type="button" data-voice="assets/voice/bye_day_3.wav" aria-pressed="false"><i aria-hidden="true"></i><span><small>점심</small>잠깐의 여유, 즐겁게 보내세요.</span></button></li><li><button type="button" data-voice="assets/voice/bye_evening_2.wav" aria-pressed="false"><i aria-hidden="true"></i><span><small>저녁</small>오늘 하루도 수고 많으셨어요.</span></button></li><li><button type="button" data-voice="assets/voice/bye_dawn_1.wav" aria-pressed="false"><i aria-hidden="true"></i><span><small>새벽</small>이 새벽에 찾아와 주셨네요. 편안한 밤 되세요.</span></button></li></ul></div>
-</div></section>
-
-<section class="why">
-  <div class="why-head"><h2 class="dot">카페, 만월경이 <br><b>특별한 이유.</b></h2><p>SPECIAL MANWOLGYUNG</p><a class="pill line" href="brand.html">VIEW MORE</a></div>
-  <article class="y"><i>01</i><h3>직접 만드는 커피머신</h3><p>커피머신과 소프트웨어를 국내에서 직접 설계하고 제조합니다.</p><img src="assets/store-4.jpg" width="1200" height="800" alt="달 모양 조명이 켜진 만월경 매장" loading="lazy"><small>COFFEE MACHINE</small></article>
-  <article><i>02</i><h3>1g까지 맞추는 추출</h3><p>분쇄도와 중량, 탬핑, 뜸들이기, 본추출을 1ml, 1g 단위로 제어합니다.</p><img src="assets/dark-coffee.jpg" width="980" height="388" alt="아이스 아메리카노와 원두" loading="lazy"><small>ESPRESSO</small></article>
-  <article class="y"><i>03</i><h3>편하게 머무는 문화</h3><p>1인 1메뉴를 강제하지 않습니다. 좋아하는 간식을 가져와도 됩니다.</p><img src="assets/cozy.jpg" width="732" height="534" alt="흰 벽과 화분, 파란 의자가 있는 만월경 매장" loading="lazy"><small>CUSTOMER FIRST</small></article>
-</section>
-
 <section class="insta" data-y>
   <a class="grid" href="https://www.instagram.com/manwolgyung_official/" target="_blank" rel="noopener" aria-label="만월경 인스타그램 열기"><img src="assets/insta/i1.jpg" width="208" height="206" alt="" loading="lazy"><img src="assets/insta/i2.jpg" width="208" height="206" alt="" loading="lazy"><img src="assets/insta/i3.jpg" width="208" height="206" alt="" loading="lazy"><img src="assets/insta/i4.jpg" width="208" height="206" alt="" loading="lazy"><img src="assets/insta/i5.jpg" width="208" height="206" alt="" loading="lazy"><img src="assets/insta/i6.jpg" width="208" height="206" alt="" loading="lazy"></a>
   <a class="insta-whale" href="https://www.instagram.com/manwolgyung_official/" target="_blank" rel="noopener"><img src="assets/insta-whale.jpg" width="550" height="650" alt="보름달 앞을 헤엄치는 고래. 인스타그램 @manwolgyung_official" loading="lazy"></a>
@@ -103,6 +77,6 @@
 <footer><div class="wrap f1"><img src="assets/wordmark-white.png" width="540" height="111" alt="카페, 만월경"><p><b>ADDRESS</b> 서울특별시 서초구 신반포로47길 5 <span><b>대표전화</b> <a href="tel:15337025">1533-7025</a></span></p>
 <ul><li><a href="https://blog.naver.com/cafe2whale" target="_blank" rel="noopener">블로그</a></li><li><a href="https://www.youtube.com/@manwolgyung" target="_blank" rel="noopener">유튜브</a></li><li><a href="https://www.instagram.com/manwolgyung_official/" target="_blank" rel="noopener">인스타그램</a></li></ul></div>
 <div class="wrap f2"><p><span><b>법인명</b> 주식회사 만월경</span><span><b>대표이사</b> 김재환</span><span><b>사업자등록번호</b> 126-88-02521</span></p><p><span><b>매장 이용</b> <a href="tel:15337056">1533-7056</a></span><span><b>창업문의</b> <a href="tel:15337026">1533-7026</a></span></p><p class="copy">© MANWOLGYUNG</p></div></footer>
-<script src="main.js" onerror="document.documentElement.classList.remove('motion')"></script>
+<script src="main.js?v=1222g" onerror="document.documentElement.classList.remove('motion')"></script>
 </body>
 </html>
