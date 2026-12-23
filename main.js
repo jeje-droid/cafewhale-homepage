@@ -1,5 +1,6 @@
-(() => {
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const boot = () => {
 
   // 앱과 같이 크리스마스 장식은 11월 15일부터 12월 25일까지만 보인다
   const day = new Date(Date.now() + 324e5).toISOString().slice(5, 10);
@@ -17,6 +18,7 @@
     if (y < 40 || y > end - 40) { call.classList.remove('down'); from = y; }
     else if (Math.abs(y - from) > 8) { call.classList.toggle('down', y > from); from = y; }
   }, { passive: true });
+  addEventListener('leap', () => { call.classList.remove('down'); from = scrollY; });
 
   // 첫 화면에 내리는 눈. 손끝이나 마우스가 지나가면 흩어진다
   const sky = document.querySelector('canvas.snow');
@@ -78,6 +80,7 @@
   }
 
   const nav = document.getElementById('nav');
+  nav.addEventListener('click', (e) => { if (e.target.closest('a')) setNav(false); });
   const burger = document.querySelector('.burger');
   const setNav = (open) => {
     nav.classList.toggle('open', open);
@@ -351,7 +354,9 @@
     addEventListener('scroll', wake, { passive: true });
     addEventListener('resize', wake);
     ready(rig);
-    flyTo(panes.findIndex((p) => `#${p.id}` === location.hash));
+    const land = () => { soft = null; fly = null; now = null; flyTo(panes.findIndex((p) => `#${p.id}` === location.hash)); wake(); };
+    addEventListener('leap', land);
+    land();
     tick(performance.now());
   }
   document.querySelectorAll('[data-app=now]').forEach((box) => new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); embed(box); } }, { rootMargin: '400px' }).observe(box));
@@ -442,16 +447,14 @@
     wake();
   });
   // 전체 메뉴판에서 세트로 다가가 훑고, 메뉴판 속 보름달로 다가가면 그 달이 금액권의 달이 된다
-  const counter = document.querySelector('.counter');
   const part = (p, a, b) => clamp((p - a) / (b - a), 0, 1), ease = (t) => t * t * (3 - 2 * t);
-  let setCounter = null, sizeCounter = null;
-  if (counter) {
+  const board = (counter) => {
     const stick = counter.querySelector('.stick'), kb = stick.querySelector('.kb'), sets = [...kb.querySelectorAll('.set')], ad = kb.querySelector('.ad'), tab = kb.querySelectorAll('.kb-top span')[5], pile = stick.querySelector('.passes');
     const [sea, navy, luna] = pile.children, [all, set, pass] = stick.querySelectorAll('article'), steps = [...pass.querySelectorAll('li')];
     // 카드 너비를 1로 볼 때 금액권 밤바다의 달 자리(가로, 세로, 지름)와 700x783 광고 그림 속 달 자리
     const inCard = [0.749, 0.09, 0.121], inAd = [451, 137, 65];
     let W = 0, H, L, T, P, big, cx, cy, veil, home, row, end, moon, now = 0;
-    sizeCounter = () => {
+    const sizeCounter = () => {
       const w = stick.clientWidth, h = stick.clientHeight, tall = w <= h;
       W = kb.offsetWidth; H = kb.offsetHeight; L = kb.offsetLeft; T = kb.offsetTop;
       const rw = tall ? w : w * 0.55, rh = tall ? pass.offsetTop : h, rowH = tall ? set.offsetTop : h;
@@ -474,7 +477,7 @@
     new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); stick.querySelectorAll('img').forEach((m) => { m.loading = 'eager'; }); } }, { rootMargin: '1800px' }).observe(counter);
     const fly = (a, b, t) => ({ ...between(a, b, t), X: a.X + (b.X - a.X) * smooth(t), Y: a.Y + (b.Y - a.Y) * smooth(t) });
     const say = (a, o, y) => { a.style.opacity = o.toFixed(3); a.style.visibility = o > 0.01 ? 'visible' : 'hidden'; a.style.transform = `translateY(${y.toFixed(1)}px)`; };
-    setCounter = (p = now) => {
+    const setCounter = (p = now) => {
       now = p;
       if (!W) sizeCounter();
       const pan = part(p, 0.24, 0.52), v = p < 0.24 ? fly(home, row, part(p, 0.07, 0.24)) : p < 0.52 ? { ...row, x: row.x + (end.x - row.x) * (0.5 - Math.cos(Math.PI * pan) / 2) } : fly(end, moon, part(p, 0.52, 0.68));
@@ -499,7 +502,9 @@
       say(all, 1 - gone, -40 * gone); say(set, into * (1 - out), 50 * (1 - into) - 50 * out); say(pass, come, 50 * (1 - come));
       steps.forEach((li, i) => { li.style.opacity = (0.3 + 0.7 * part(p, 0.77 + i * 0.04, 0.81 + i * 0.04)).toFixed(3); });
     };
-  }
+    return { size: sizeCounter, set: setCounter };
+  };
+  const boards = new Map([...document.querySelectorAll('.counter')].map((c) => [c, board(c)]));
   // 큰 금액은 화면에 들어올 때 올라간다
   const count = new IntersectionObserver((es) => es.forEach(({ target: b, isIntersecting }) => {
     if (!isIntersecting) return;
@@ -529,22 +534,24 @@
       it.el.style.setProperty(name, next.toFixed(4));
       if (it.el === stage) setStep(next);
       if (it.el === tour) setAct(next);
-      if (it.el === counter) setCounter(next);
+      if (boards.has(it.el)) boards.get(it.el).set(next);
     });
     busy = moving;
     if (moving) requestAnimationFrame(frame);
   };
   const wake = () => { if (!busy) { busy = true; past = performance.now() - 8; requestAnimationFrame(frame); } };
-  const track = document.querySelector('.track');
-  const size = () => { if (track) track.style.setProperty('--w', `${Math.max(0, track.offsetWidth - innerWidth)}px`); if (counter) { sizeCounter(); setCounter(); } wake(); };
+  // 다른 화면으로 건너뛰면 그 자리의 모습으로 바로 맞춘다
+  addEventListener('leap', () => { hop = null; items.forEach((it) => { it.soft = null; }); if (!busy) frame(performance.now()); });
+  const tracks = [...document.querySelectorAll('.track')];
+  const size = () => { tracks.forEach((t) => t.style.setProperty('--w', `${Math.max(0, t.offsetWidth - innerWidth)}px`)); boards.forEach((b) => { b.size(); b.set(); }); wake(); };
   addEventListener('scroll', wake, { passive: true });
   addEventListener('resize', size);
   addEventListener('load', size);
   frame();
   size();
 
-  const links = [...document.querySelectorAll('.sub a')];
-  if (links.length) {
+  document.querySelectorAll('.sub').forEach((sub) => {
+    const links = [...sub.querySelectorAll('a')];
     const spy = () => {
       let cur = null;
       links.forEach((a) => { if (document.querySelector(a.hash).getBoundingClientRect().top < innerHeight * 0.45) cur = a; });
@@ -552,7 +559,133 @@
     };
     addEventListener('scroll', spy, { passive: true });
     spy();
-  }
+  });
+};
+
+// 여섯 화면을 위쪽 메뉴 순서대로 한 스크롤에 잇는다. 어느 주소로 들어와도 올리면 앞 화면, 내리면 다음 화면이 나온다
+// 검색 로봇과 조각을 받지 못한 기기에는 화면마다 따로 있는 원래 구성을 보여 준다
+(() => {
+  const main = document.getElementById('main'), own = main.querySelector('.page'), top = document.querySelector('.top'), root = document.documentElement;
+  const file = `flow.json${new URL(document.currentScript.src).search}`;
+  const go = (y) => scrollTo({ top: y, behavior: 'instant' });
+  const hold = (act) => { const y = own.getBoundingClientRect().top; act(); go(scrollY + own.getBoundingClientRect().top - y); };
+
+  const join = (parts) => {
+    const before = document.createDocumentFragment(), after = document.createDocumentFragment();
+    let seen = false;
+    parts.forEach(({ page, html }) => {
+      if (page === own.dataset.page) { seen = true; return; }
+      const t = document.createElement('template');
+      t.innerHTML = html;
+      t.content.querySelectorAll('img').forEach((i) => { i.loading = 'lazy'; });
+      (seen ? after : before).append(t.content);
+    });
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    hold(() => { main.prepend(before); main.append(after); root.classList.add('joined'); });
+  };
+
+  const steer = () => {
+    const pages = [...main.children], byKey = (k) => pages.find((p) => p.dataset.page === k);
+    const keyOf = (path) => path.split('/').pop().replace(/\.html$/, '') || 'index';
+    const urlOf = (p) => (p.dataset.page === 'index' ? './' : `${p.dataset.page}.html`);
+    let cur = own, mark = null, wait = 0, queued = false, w = innerWidth, h = innerHeight, turned = 0;
+
+    // 지금 보는 자리를 화면, 구역, 구역 안의 비율로 기억한다. 창 크기가 바뀌거나 되돌아올 때 쓴다
+    const note = () => {
+      const hh = top.offsetHeight, p = pages.find((x) => x.getBoundingClientRect().bottom > hh + 1) || pages[pages.length - 1];
+      const list = [...p.children], i = list.findIndex((s) => { const r = s.getBoundingClientRect(); return r.height > 1 && r.bottom > hh + 1; });
+      if (i < 0) return;
+      const r = list[i].getBoundingClientRect();
+      mark = { page: p.dataset.page, i, f: (hh - r.top) / r.height };
+    };
+    const back = (m) => {
+      const s = byKey(m.page)?.children[m.i];
+      if (!s) return;
+      const r = s.getBoundingClientRect();
+      go(scrollY + r.top + r.height * m.f - top.offsetHeight);
+    };
+    const save = () => { clearTimeout(wait); wait = 0; if (mark) history.replaceState({ mark }, ''); };
+    const enter = (p) => {
+      cur = p;
+      document.title = p.dataset.title;
+      document.querySelectorAll('#nav > a').forEach((a) => { if (keyOf(a.pathname) === p.dataset.page) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    };
+    const look = () => {
+      queued = false;
+      note();
+      const line = top.offsetHeight + (innerHeight - top.offsetHeight) * 0.45, p = pages.find((x) => x.getBoundingClientRect().bottom > line) || pages[pages.length - 1];
+      if (p !== cur) { enter(p); history.replaceState({ mark }, '', urlOf(p)); }
+      clearTimeout(wait);
+      wait = setTimeout(save, 300);
+    };
+    const leap = (act) => {
+      const all = () => { act(); note(); dispatchEvent(new Event('leap')); };
+      if (calm || !document.startViewTransition || document.hidden) { all(); return; }
+      const t = document.startViewTransition(all);
+      [t.ready, t.finished].forEach((x) => x.catch(() => {}));
+    };
+
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('a[href]');
+      if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target || a.origin !== location.origin) return;
+      const inner = a.getAttribute('href').startsWith('#');
+      if (a.hash === '#main') { e.preventDefault(); cur.tabIndex = -1; cur.focus({ preventScroll: true }); return; }
+      const p = inner ? a.closest('.page') : byKey(keyOf(a.pathname));
+      if (!p) return;
+      e.preventDefault();
+      const spot = a.hash && p.querySelector(`#${CSS.escape(a.hash.slice(1))}`);
+      note(); save();
+      history.pushState(null, '', urlOf(p) + a.hash);
+      enter(p);
+      if (inner) (spot || p).scrollIntoView();
+      else leap(() => (spot || p).scrollIntoView({ behavior: 'instant' }));
+      if (a.hash === '#near') p.querySelector('.finder ol li') && p.querySelector('.near').click();
+    });
+    addEventListener('popstate', (e) => {
+      const p = byKey(keyOf(location.pathname)) || own;
+      clearTimeout(wait);
+      enter(p);
+      leap(() => { if (e.state?.mark) back(e.state.mark); else p.scrollIntoView({ behavior: 'instant' }); });
+    });
+    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(look); } }, { passive: true });
+    addEventListener('pagehide', save);
+    // 화면을 돌리거나 접어 앞 화면들의 길이가 달라져도 보던 자리를 지킨다
+    addEventListener('resize', () => {
+      if (innerWidth === w && Math.abs(innerHeight - h) < 130) return;
+      w = innerWidth; h = innerHeight; turned = performance.now();
+      if (mark) { back(mark); dispatchEvent(new Event('leap')); }
+    });
+    if (!CSS.supports('overflow-anchor', 'auto')) {
+      const tall = new Map(pages.map((p) => [p, p.offsetHeight]));
+      const ro = new ResizeObserver((es) => es.forEach(({ target: p }) => {
+        const d = p.offsetHeight - tall.get(p);
+        tall.set(p, p.offsetHeight);
+        if (d && performance.now() - turned > 600 && p.getBoundingClientRect().bottom - d < top.offsetHeight + 1) go(scrollY + d);
+      }));
+      pages.forEach((p) => ro.observe(p));
+    }
+    // 지도는 매장 찾기에 가까워졌을 때 불러온다
+    if (own.dataset.page !== 'stores') new IntersectionObserver((es, io) => {
+      if (!es.some((x) => x.isIntersecting)) return;
+      io.disconnect();
+      const js = document.createElement('script');
+      js.src = file.replace('flow.json', 'stores.js');
+      document.body.append(js);
+    }, { rootMargin: '1200px' }).observe(byKey('stores'));
+
+    const m = history.state?.mark, spot = location.hash && own.querySelector(`#${CSS.escape(location.hash.slice(1))}`);
+    if (m) back(m); else if (spot) spot.scrollIntoView({ behavior: 'instant' });
+    note();
+    dispatchEvent(new Event('leap'));
+  };
+
+  const robot = /bot|crawl|spider|slurp|yeti/i.test(navigator.userAgent);
+  const parts = robot ? Promise.resolve(null) : Promise.race([fetch(file).then((r) => (r.ok ? r.json() : null)), new Promise((ok) => { setTimeout(ok, 3000); })]).catch(() => null);
+  parts.then((list) => {
+    if (list) join(list);
+    hold(boot);
+    if (list) steer();
+  });
 })();
 
 // 서버가 잠깐 바빠 받지 못한 사진은 조금 뒤 다시 받는다

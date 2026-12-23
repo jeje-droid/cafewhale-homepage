@@ -317,6 +317,8 @@ video{display:block;width:100%;object-fit:cover;background:var(--sea)}
 .sub a{padding:19px 8px;border:0;white-space:nowrap}
 .sub a:hover,.sub a.on{font-weight:700;color:var(--ink);border:0}
 main{scroll-margin-top:0}
+.page{display:flow-root;scroll-margin-top:calc(var(--hh) - 100px);outline:0}
+.joined .onward{display:none}
 #history,#space,#system,#steps{scroll-margin-top:calc(var(--hh) - 100px)}
 
 /* 브랜드 */
@@ -795,7 +797,7 @@ figure{margin:0}blockquote{margin:0}cite{font-style:normal}
 .finder input,.finder select{min-width:0;height:50px;padding:0 16px;border:1px solid #c9cede;border-radius:12px;background:#fff;color:var(--ink);font:500 16px/1 inherit;font-family:inherit}
 .finder .near{grid-column:1/-1;height:48px;border:0;border-radius:12px;background:var(--moon);color:var(--ink);font:700 16px/1 inherit;font-family:inherit;cursor:pointer}
 .finder .found{min-height:1.6em;margin:14px 0 8px;font-size:15px;color:#4d556f}
-.finder .scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -10px;padding:0 10px 90px}
+.finder .scroll{flex:1;min-height:0;overflow-y:auto;margin:0 -10px;padding:0 10px 90px}
 .finder ol{list-style:none;margin:0;padding:0}
 .finder li{border-top:1px solid #e3e6f0}
 .finder li>button{display:grid;grid-template-columns:1fr auto;gap:4px 12px;width:100%;padding:16px 8px;border:0;background:none;color:inherit;font-family:inherit;text-align:left;cursor:pointer}
