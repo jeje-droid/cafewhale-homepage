@@ -373,7 +373,7 @@ const boot = () => {
     ['.main h1, .main p, .whisper, .best h2, .all h2, .why-head > *, .tag, .mid, .vision h2, .interior > h2, .history header > *, .rail h2, .crema .wrap > div > *, .note, .ask .call, .year li, .try h2, .try h2 + p, .next h2, .qa header, .qa .big, .qa .big + p, .ans details, .desk h2, .desk .can div, .owner h3, .whale h2, .whale p', ''],
     ['.leaf.sea, .gold > img:first-child, .gold > .cozy, .crema img, .help article:first-child', 'left'],
     ['.leaf.moon, .gold > div:not(.cozy), .gold > img:last-child, .help article:last-child', 'right'],
-    ['.till, .ans .sms, .quotes li, .arches li, .grid img, .cards article, .why article, .steps li, .feature, .tube, .wide, .spread, .years h3', 'zoom'],
+    ['.till, .ans .sms, .quotes li, .arches li, .grid img, .cards article, .why article, .steps li, .feature, .tube, .wide, .years h3', 'zoom'],
   ];
   const seen = new IntersectionObserver((es) => es.forEach(({ target: t, isIntersecting }) => {
     if (!isIntersecting) return;
