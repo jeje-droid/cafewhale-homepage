@@ -9,7 +9,7 @@ const boot = () => {
   // 주소로 들어올 때는 그 자리에서 바로 시작하고, 그 뒤 이동만 부드럽게 한다
   addEventListener('load', () => setTimeout(() => document.documentElement.classList.add('glide-on'), 300));
 
-  // 휴대폰의 창업문의 띠: 내리면 숨고 올리면 나온다. 맨 위와 맨 아래에서는 늘 보인다
+  // 휴대폰의 창업문의 단추: 내리면 숨고 올리면 나온다. 맨 위와 맨 아래에서는 늘 보인다
   const call = document.querySelector('.quick');
   let from = scrollY;
   addEventListener('scroll', () => {
@@ -296,12 +296,12 @@ const boot = () => {
     if (tills) new ResizeObserver(() => tills.style.setProperty('--fit', tills.clientWidth / 1280)).observe(tills);
     new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); embed(rig.querySelector('.live')); } }, { rootMargin: '600px' }).observe(rig);
   };
-  // 손님 쪽지를 화면 폭에 맞춰 네 줄, 세 줄, 두 줄로 나눈다. 끊김 없이 이어지게 줄마다 두 벌씩 놓는다
-  const slope = document.querySelector('.slope'), widths = ['(max-width: 560px)', '(max-width: 900px)'].map((q) => matchMedia(q));
+  // 손님 쪽지를 화면 폭에 맞춰 네 줄이나 세 줄로 나눈다. 끊김 없이 이어지게 줄마다 두 벌씩 놓는다
+  const slope = document.querySelector('.slope'), slim = matchMedia('(max-width: 560px)');
   if (slope) {
     const notes = [...slope.children];
     const deal = () => {
-      const n = widths[0].matches ? 2 : widths[1].matches ? 3 : 4;
+      const n = slim.matches ? 3 : 4;
       slope.style.setProperty('--lines', n);
       slope.style.setProperty('--len', (notes.length / n).toFixed(2));
       slope.replaceChildren(...Array.from({ length: n }, (_, k) => {
@@ -311,7 +311,7 @@ const boot = () => {
       }));
     };
     deal();
-    widths.forEach((w) => w.addEventListener('change', deal));
+    slim.addEventListener('change', deal);
     // 가까이 왔을 때 사진을 받고, 보일 때만 흐른다
     new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); slope.querySelectorAll('img').forEach((i) => { i.loading = 'eager'; }); } }, { rootMargin: '900px' }).observe(slope.parentElement);
     new IntersectionObserver((es) => slope.classList.toggle('flow-on', es[es.length - 1].isIntersecting)).observe(slope.parentElement);
@@ -420,7 +420,24 @@ const boot = () => {
   if (tour) ready(rigs);
   // 번호 일곱 개를 차례로 지난다. 1번은 주문, 포인트 적립, 영수증 세 구간이다. 번호를 누르면 사이를 건너뛰고 바로 다가간다
   const last = stops.length - 1, gap = 0.964 / Math.max(1, last), span = gap * 0.8, knobs = tour ? [...tour.querySelectorAll('.stops a')] : [];
-  let hop = null, spotNow = null, words = 0;
+  let hop = null, spotNow = null, words = 0, tall = [];
+  // 휴대폰에서 장면마다 글이 차지하는 높이를 재서, 짧은 장면은 글을 내리고 그림을 키운다
+  if (tour) {
+    const room = tour.querySelector('.acts'), bay = tour.querySelector('.bay'), put = (k, v) => tour.style.setProperty(k, v);
+    const gauge = () => {
+      const most = Math.max(...acts.map((a) => a.offsetHeight));
+      tall = acts.map((a) => most - a.offsetHeight);
+      put('--bh', bay.offsetHeight); put('--ah', room.offsetHeight); put('--rw', rigs.offsetWidth); put('--lf', parseFloat(getComputedStyle(room, '::after').height) || 0);
+      slide();
+    };
+    const ro = new ResizeObserver(gauge);
+    [bay, ...acts].forEach((e) => ro.observe(e));
+  }
+  const slide = () => {
+    if (!tall.length) return;
+    const x = clamp(words, 0, tall.length - 1), n = Math.floor(x);
+    tour.style.setProperty('--sl', (tall[n] + ((tall[n + 1] ?? tall[n]) - tall[n]) * (x - n)).toFixed(1));
+  };
   const setAct = (p) => {
     const f = stops.slice(1).reduce((n, _, k) => n + clamp((p - 0.02 - k * gap) / span, 0, 1), 0), i = Math.min(last - 1, Math.floor(f)), e = i + smooth(f - i);
     const u = hop ? Math.min(1, (performance.now() - hop.t0) / 1000) : 1;
@@ -432,7 +449,7 @@ const boot = () => {
     });
     const goal = along(shots, f), at = Math.round(f);
     spotNow = u < 1 ? between(hop.from, goal, u) : goal;
-    if (u === 1) { hop = null; words = e; }
+    if (u === 1) { hop = null; words = e; slide(); } else { const t = smooth(u), keep = words; words = keep + (e - keep) * t; slide(); words = keep; }
     pose(rigs, spotNow, stops[at]);
     const lit = stops[at] === 'earn' || stops[at] === 'paper' ? 'screen' : stops[at];
     knobs.forEach((a) => { const me = a.hash.slice(1) === lit; a.classList.toggle('on', me); if (me) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
