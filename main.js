@@ -124,78 +124,68 @@
     if (!calm) setInterval(() => { shift += 1; place(); }, 2800);
   }
 
-  // 첫 화면: 고래 컵에서 김 나는 크레마 커피로, 커피에서 고래가 솟는 바다로 이어지고 처음부터 저절로 반복된다
-  // 영상이 준비되지 않으면 컵 장면에 머문다
+  // 첫 화면: 고래 컵, 김 나는 크레마 커피, 솟는 고래를 짧게 이어 저절로 반복한다
+  // 다음 장면이 오른쪽에서 밀고 들어와 앞 장면을 덮는다(겹쳐 비치지 않는다). 영상이 준비되지 않으면 컵에 머문다
   const reel = document.querySelector('.reel');
   if (reel && !calm) {
-    const shot = reel.querySelector('.near');
-    const crema = reel.querySelector('.brewv'), leap = reel.querySelector('.leap'), sky2 = reel.querySelector('.steam');
-    const g = sky2.getContext('2d'), puffs = [];
-    const mist = document.createElement('canvas');
-    mist.width = mist.height = 128;
-    const m = mist.getContext('2d'), q = m.createRadialGradient(64, 64, 0, 64, 64, 64);
+    const cuts = [...reel.querySelectorAll('.rl')], stay = [2.2, 2.6, 3.6];
+    const zoom = [[1, 1.14], [1.14, 1.02], [1.08, 1]];
+    const clip = cuts.map((c) => c.querySelector('video'));
+    const mist = cuts[1].querySelector('canvas'), g = mist.getContext('2d'), puff = document.createElement('canvas');
+    puff.width = puff.height = 128;
+    const m = puff.getContext('2d'), q = m.createRadialGradient(64, 64, 0, 64, 64, 64);
     q.addColorStop(0, '#ffffff'); q.addColorStop(0.45, '#ffffff66'); q.addColorStop(1, '#ffffff00');
     m.fillStyle = q; m.fillRect(0, 0, 128, 128);
-    let w = 0, h = 0, on = false, last = 0, scene = 0, t = 0, due = 0;
-    const size = () => { w = reel.clientWidth; h = reel.clientHeight; sky2.width = w / 2; sky2.height = h / 2; g.setTransform(0.5, 0, 0, 0.5, 0, 0); };
+    let w = 0, h = 0, on = false, last = 0, cur = 0, t = 0, due = 0, puffs = [];
+    const size = () => { w = reel.clientWidth; h = reel.clientHeight; mist.width = w / 2; mist.height = h / 2; g.setTransform(0.5, 0, 0, 0.5, 0, 0); };
     size();
     addEventListener('resize', size);
-    const ready = (v) => v.readyState >= 3;
-    // 기기가 자동 재생을 막으면 컵 장면에 머문다
-    const roll = (v) => { v.muted = true; v.currentTime = 0; v.play().catch((e) => { if (e.name === 'NotAllowedError') { reel.classList.remove('sip', 'deep'); scene = 0; t = 0; } }); };
-    // 아주 느린 접근은 브라우저가 매끄럽게 처리하도록 한 번에 맡긴다
-    let moves = [];
-    const start = () => {
-      moves.forEach((a) => a.cancel());
-      moves = [
-        shot.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.07)' }], { duration: 7500, easing: 'cubic-bezier(.35,0,.65,1)', fill: 'forwards' }),
-      ];
+    const blow = (life) => {
+      const b = reel.getBoundingClientRect(), v = clip[1].getBoundingClientRect(), k = Math.max(v.width / 960, v.height / 540), up = k * (110 + Math.random() * 90), span = 1.7 + Math.random() * 1.1;
+      puffs.push({ x: v.left - b.left + v.width / 2 + (Math.random() - 0.5) * 340 * k, y: v.top - b.top + v.height / 2 - 30 * k - up * span * life, r: k * (45 + Math.random() * 40), up, a: Math.random() * 6.3, life, span });
     };
     const steam = (dt) => {
-      const box = reel.getBoundingClientRect();
-      let src = null;
-      if (scene === 1 && t < 3.7) {
-        const v = crema.getBoundingClientRect(), k = Math.max(v.width / 960, v.height / 540);
-        src = { x: v.left - box.left + v.width / 2, y: v.top - box.top + v.height / 2 - 40 * k, s: 170 * k, r: 62 * k, up: 105 * k };
-      }
-      due += src ? dt * 17 : 0;
-      while (due > 1) { due -= 1; puffs.push({ x: src.x + (Math.random() - 0.5) * 2 * src.s, y: src.y, r: src.r * (0.7 + Math.random() * 0.6), up: src.up * (0.75 + Math.random() * 0.5), a: Math.random() * 6.3, life: 0, span: 2.4 + Math.random() * 1.4 }); }
+      for (due += dt * 20; due > 1; due -= 1) blow(0);
       g.clearRect(0, 0, w, h);
-      for (let i = puffs.length - 1; i >= 0; i -= 1) {
-        const p = puffs[i];
-        p.life += dt / p.span;
-        if (p.life >= 1) { puffs.splice(i, 1); continue; }
-        p.y -= p.up * dt; p.a += dt * 1.3; p.x += Math.sin(p.a) * p.r * 0.35 * dt;
+      puffs = puffs.filter((p) => (p.life += dt / p.span) < 1);
+      puffs.forEach((p) => {
+        p.y -= p.up * dt; p.a += dt * 1.8; p.x += Math.sin(p.a) * p.r * 0.5 * dt;
         const r = p.r * (0.7 + p.life * 1.9);
-        g.globalAlpha = 0.3 * Math.sin(Math.PI * p.life ** 0.7);
-        g.save(); g.translate(p.x, p.y); g.rotate(Math.sin(p.a) * 0.3); g.drawImage(mist, -r * 0.62, -r * 1.25, r * 1.24, r * 2.5); g.restore();
-      }
+        g.globalAlpha = 0.32 * Math.sin(Math.PI * p.life ** 0.7);
+        g.drawImage(puff, p.x - r * 0.62, p.y - r * 1.25, r * 1.24, r * 2.5);
+      });
+    };
+    const drift = (i) => cuts[i].querySelector('.near').animate(zoom[i].map((z) => ({ transform: `scale(${z})` })), { duration: stay[i] * 1000 + 900, easing: 'cubic-bezier(.2,.5,.5,1)', fill: 'both' });
+    const show = (i) => {
+      const old = cur;
+      cur = i; t = 0;
+      cuts.forEach((c, k) => { c.style.zIndex = k === i ? 3 : k === old ? 2 : 1; c.style.visibility = k === i || k === old ? 'visible' : 'hidden'; });
+      reel.classList.toggle('go-on', i > 0);
+      if (i === 1) { puffs = []; for (let k = 0; k < 34; k += 1) blow(Math.random()); }
+      const v = clip[i];
+      // 기기가 자동 재생을 막으면 컵에 머문다
+      if (v) { v.muted = true; v.currentTime = 0; v.play().catch((e) => { if (e.name === 'NotAllowedError' && cur) { stay[0] = Infinity; show(0); } }); }
+      drift(i);
+      cuts[i].animate([{ clipPath: 'inset(0 0 0 100%)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 750, easing: 'cubic-bezier(.76,0,.18,1)' }).onfinish = () => { if (cur === i) cuts[old].style.visibility = 'hidden'; };
     };
     const step = (now) => {
       if (!on) return;
-      const dt = Math.max(0, (now - last) / 1000);
-      last = now; t += Math.min(1, dt);
-      if (scene === 0) {
-        if (t > 4.2 && ready(crema)) { scene = 1; t = 0; roll(crema); reel.classList.add('sip'); }
-      } else if (scene === 1) {
-        if (t > 3.6 && ready(leap)) { scene = 2; t = 0; roll(leap); reel.classList.add('deep'); } else if (t > 10) { scene = 0; t = 0; start(); reel.classList.remove('sip'); }
-      } else {
-        if (t > 1.5 && reel.classList.contains('sip')) { reel.classList.remove('sip'); start(); moves.forEach((a) => a.pause()); }
-        if (leap.ended || leap.currentTime > leap.duration - 1.4) { scene = 0; t = 0; moves.forEach((a) => a.play()); reel.classList.remove('deep'); }
-      }
-      steam(Math.min(0.1, dt));
+      const dt = Math.min(1, Math.max(0, (now - last) / 1000)), next = (cur + 1) % 3;
+      last = now; t += dt;
+      if (cur === 1 || (cur === 2 && t < 0.8)) steam(Math.min(0.1, dt));
+      if (t > stay[cur] && (!clip[next] || clip[next].readyState >= 3)) show(next);
       requestAnimationFrame(step);
     };
+    drift(0);
     new IntersectionObserver(([e]) => {
-      const was = on;
+      if (e.isIntersecting === on) return;
       on = e.isIntersecting;
-      if (on && !was) {
-        crema.preload = leap.preload = 'auto';
-        if (scene === 1) crema.play().catch(() => {});
-        if (scene === 2) leap.play().catch(() => {});
-        if (!moves.length) start(); else if (!(scene === 2 && !reel.classList.contains('sip'))) moves.forEach((a) => a.play());
+      reel.getAnimations({ subtree: true }).forEach((a) => { if (a.playState !== 'finished') a[on ? 'play' : 'pause'](); });
+      if (on) {
+        clip.forEach((v) => { if (v) v.preload = 'auto'; });
+        if (clip[cur]) clip[cur].play().catch(() => {});
         last = performance.now(); requestAnimationFrame(step);
-      } else if (!on) { crema.pause(); leap.pause(); moves.forEach((a) => a.pause()); }
+      } else clip.forEach((v) => { if (v) v.pause(); });
     }, { threshold: 0.1 }).observe(reel);
   }
 
