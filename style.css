@@ -791,7 +791,7 @@ figure{margin:0}blockquote{margin:0}cite{font-style:normal}
   .door::before{background:linear-gradient(#0a0f29b3,#0a0f29eb)}
   .desk .wrap{grid-template-columns:1fr}
   }
-@media(max-width:720px),(max-aspect-ratio:1/1){.main{align-items:end;background:#0a0f29}.main .wrap{padding-bottom:56px}.reel{bottom:auto;height:59%}.shot{left:92%;transform:translateX(-92%)}.pane-c{inset:0;-webkit-mask:none;mask:none}.reel .leap{--dx:0%;object-position:74% 50%}.main .go{margin-top:24px}.reel::after{background:linear-gradient(#0a0f2900 80%,#0a0f29)}}
+@media(max-width:720px),(max-aspect-ratio:1/1){.main{align-items:end;background:#0a0f29}.main .wrap{padding-bottom:56px}.reel{bottom:auto;height:59%;height:round(down,59%,1px)}.reel>:is(.pane-c,.leap){bottom:auto;height:calc(100% - 3px)}.shot{left:92%;transform:translateX(-92%)}.pane-c{inset:0;-webkit-mask:none;mask:none}.reel .leap{--dx:0%;object-position:74% 50%}.main .go{margin-top:24px}.reel::after{background:linear-gradient(#0a0f2900 80%,#0a0f29)}}
 @media(max-width:600px){.main h1{font-size:8.4vw}}
 @media(max-width:720px){.hello{grid-template-columns:1fr 1fr}}
 /* 매장 찾기 */
@@ -824,4 +824,4 @@ figure{margin:0}blockquote{margin:0}cite{font-style:normal}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 
 @media(max-width:480px){.insta{grid-template-columns:1fr;padding:24px 0 64px}.insta-whale{order:-1}.insta-whale img{max-width:none}}
-@media(min-width:600px) and (max-aspect-ratio:1/1){.reel{height:69%}}
+@media(min-width:600px) and (max-aspect-ratio:1/1){.reel{height:69%;height:round(down,69%,1px)}}
