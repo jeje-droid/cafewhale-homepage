@@ -263,9 +263,9 @@
   };
   const smooth = (t) => t * t * t * (t * (t * 6 - 15) + 10);
   const view = (rig, key) => {
-    const spot = [...rig.querySelectorAll('.spot')].find((s) => s.hash.slice(1) === key);
+    const spot = [...rig.querySelectorAll('.spot')].find((s) => s.hash.slice(1) === (key === 'taste' ? 'brew' : key));
     const [x, y, z] = spot ? spot.dataset.cam.split(' ').map(Number) : [50, 50, 1];
-    return { x, y, s: Math.log(z), k: spot ? 1 : 0, live: key === 'screen' || key === 'remote' ? 1 : 0, brew: key === 'brew' ? 1 : 0, care: key === 'care' ? 1 : 0, solo: key === 'customer' || key === 'owner' ? 1 : 0 };
+    return { x, y, s: Math.log(z), k: spot ? 1 : 0, live: key === 'screen' || key === 'remote' ? 1 : 0, brew: key === 'brew' ? 1 : 0, care: key === 'care' ? 1 : 0, solo: key === 'customer' || key === 'owner' ? 1 : 0, heard: key === 'taste' ? 1 : 0 };
   };
   const late = (n) => Math.max(0, Math.min(1, (n - 0.45) / 0.5));
   const between = (a, b, t) => {
@@ -277,14 +277,14 @@
     o.s = a.s + (b.s - a.s) * e - away;
     ['x', 'y'].forEach((q) => { o[q] = b.s >= a.s ? b[q] - (b[q] - a[q]) * (1 - e) * Math.exp(a.s - o.s) : a[q] - (a[q] - b[q]) * e * Math.exp(b.s - o.s); });
     o.k = a.k + (b.k - a.k) * e;
-    ['live', 'brew', 'care', 'solo'].forEach((q) => { o[q] = a[q] && b[q] ? 1 : Math.max(a[q] * late(1 - e), b[q] * late(e)); });
+    ['live', 'brew', 'care', 'solo', 'heard'].forEach((q) => { o[q] = a[q] && b[q] ? 1 : Math.max(a[q] * late(1 - e), b[q] * late(e)); });
     return o;
   };
   const along = (views, f) => { const i = Math.min(views.length - 2, Math.max(0, Math.floor(f))); return between(views[i], views[i + 1], Math.max(0, Math.min(1, f - i))); };
   const pose = (rig, v, key) => {
     const z = Math.exp(v.s);
     rig.querySelector('.world').style.transform = `translate(${(50 - v.x * z).toFixed(3)}%,${(50 - v.y * z).toFixed(3)}%) scale(${z.toFixed(4)})`;
-    ['k', 'live', 'brew', 'care', 'solo'].forEach((q) => rig.parentElement.style.setProperty(`--${q}`, v[q].toFixed(3)));
+    ['k', 'live', 'brew', 'care', 'solo', 'heard'].forEach((q) => rig.parentElement.style.setProperty(`--${q}`, v[q].toFixed(3)));
     rig.classList.toggle('close', v.k > 0.3);
     if (rig.dataset.at !== key) rig.dataset.at = key;
   };
@@ -387,13 +387,13 @@
     scrollTo({ top: scrollY + r.top - top.offsetHeight + (r.height - innerHeight + top.offsetHeight) * (i + 0.5) / 3, behavior: 'smooth' });
   }));
   const tour = document.querySelector('.show');
-  const acts = tour ? [...tour.querySelectorAll('.acts article')] : [], rigs = tour && tour.querySelector('.rig'), stops = ['all', ...(tour ? [...tour.querySelectorAll('.stops a')].map((a) => a.hash.slice(1)) : [])], shots = tour ? stops.map((k) => view(rigs, k)) : [];
+  const acts = tour ? [...tour.querySelectorAll('.acts article')] : [], rigs = tour && tour.querySelector('.rig'), stops = ['all', ...(tour ? [...tour.querySelectorAll('.stops a')].flatMap((a) => (a.hash === '#brew' ? ['taste', 'brew'] : a.hash.slice(1))) : [])], shots = tour ? stops.map((k) => view(rigs, k)) : [];
   if (tour) ready(rigs);
-  // 번호 일곱 개를 스크롤 한 구간씩 차례로 지난다. 번호를 누르면 사이를 건너뛰고 바로 다가간다
-  const gap = 0.138, span = 0.112, knobs = tour ? [...tour.querySelectorAll('.stops a')] : [];
+  // 번호 일곱 개를 차례로 지난다. 3번은 손님 후기와 추출 두 구간이다. 번호를 누르면 사이를 건너뛰고 바로 다가간다
+  const gap = 0.1205, span = 0.0965, last = stops.length - 1, knobs = tour ? [...tour.querySelectorAll('.stops a')] : [];
   let hop = null, spotNow = null, words = 0;
   const setAct = (p) => {
-    const f = knobs.reduce((n, _, k) => n + clamp((p - 0.02 - k * gap) / span, 0, 1), 0), i = Math.min(knobs.length - 1, Math.floor(f)), e = i + smooth(f - i);
+    const f = stops.slice(1).reduce((n, _, k) => n + clamp((p - 0.02 - k * gap) / span, 0, 1), 0), i = Math.min(last - 1, Math.floor(f)), e = i + smooth(f - i);
     const u = hop ? Math.min(1, (performance.now() - hop.t0) / 1000) : 1;
     acts.forEach((a, n) => {
       const past = hop && u < 0.5, d = (past ? hop.words : e) - n, o = clamp(1 - Math.abs(d) * 2, 0, 1) * (hop ? Math.abs(u * 2 - 1) : 1);
@@ -405,17 +405,78 @@
     spotNow = u < 1 ? between(hop.from, goal, u) : goal;
     if (u === 1) { hop = null; words = e; }
     pose(rigs, spotNow, stops[at]);
-    knobs.forEach((a, n) => { a.classList.toggle('on', n + 1 === at); if (n + 1 === at) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    tour.style.setProperty('--hear', clamp((p - 0.02 - 2.3 * gap) / (1.6 * gap), 0, 1).toFixed(4));
+    const lit = stops[at] === 'taste' ? 'brew' : stops[at];
+    knobs.forEach((a) => { const me = a.hash.slice(1) === lit; a.classList.toggle('on', me); if (me) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
   };
   if (tour) tour.addEventListener('click', (e) => {
     const a = e.target.closest('.stops a, .spot');
     if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
-    const r = tour.getBoundingClientRect(), hh = top.offsetHeight, k = stops.indexOf(a.hash.slice(1)) - 1;
+    const r = tour.getBoundingClientRect(), hh = top.offsetHeight, k = stops.indexOf(a.hash === '#brew' ? 'taste' : a.hash.slice(1)) - 1;
     hop = { from: spotNow, words, t0: performance.now() };
     scrollTo({ top: scrollY + r.top - hh + (r.height - innerHeight + hh) * (0.02 + k * gap + (span + gap) / 2), behavior: 'instant' });
     wake();
   });
+  // 전체 메뉴판에서 세트로 다가가 훑고, 메뉴판 속 보름달로 다가가면 그 달이 금액권의 달이 된다
+  const counter = document.querySelector('.counter');
+  const part = (p, a, b) => clamp((p - a) / (b - a), 0, 1), ease = (t) => t * t * (3 - 2 * t);
+  let setCounter = null, sizeCounter = null;
+  if (counter) {
+    const stick = counter.querySelector('.stick'), kb = stick.querySelector('.kb'), sets = [...kb.querySelectorAll('.set')], ad = kb.querySelector('.ad'), tab = kb.querySelectorAll('.kb-top span')[5], pile = stick.querySelector('.passes');
+    const [sea, navy, luna] = pile.children, [all, set, pass] = stick.querySelectorAll('article'), steps = [...pass.querySelectorAll('li')];
+    // 카드 너비를 1로 볼 때 금액권 밤바다의 달 자리(가로, 세로, 지름)와 700x783 광고 그림 속 달 자리
+    const inCard = [0.749, 0.09, 0.121], inAd = [451, 137, 65];
+    let W = 0, H, L, T, P, big, cx, cy, veil, home, row, end, moon, now = 0;
+    sizeCounter = () => {
+      const w = stick.clientWidth, h = stick.clientHeight, tall = w <= h;
+      W = kb.offsetWidth; H = kb.offsetHeight; L = kb.offsetLeft; T = kb.offsetTop;
+      const rw = tall ? w : w * 0.55, rh = tall ? pass.offsetTop : h, rowH = tall ? set.offsetTop : h;
+      veil = tall ? [h - rowH + 8, h - rh + 8] : null;
+      cx = tall ? w / 2 : w * 0.7; cy = rh / 2;
+      const at = (el) => { const g = kb.getBoundingClientRect(), r = el.getBoundingClientRect(), k = g.width / W; return { x: (r.left - g.left) / k, y: (r.top - g.top) / k, w: r.width / k, h: r.height / k }; };
+      const a = at(sets[0]), b = at(sets[4]), d = at(ad), z = Math.min(rw / (a.w * (tall ? 2.2 : 2.7)), (rowH * 0.74) / a.h);
+      const cam = (x, y, m, X, Y) => ({ x: (x / W) * 100, y: (y / H) * 100, s: Math.log(m), k: 0, X, Y });
+      const pad = (rw / 2 - Math.min(24, rw * 0.05)) / z, mid = (a.x + b.x + b.w) / 2;
+      home = cam(W / 2, H / 2, 1, L + W / 2, T + H / 2);
+      row = cam(Math.min(mid, tall ? a.x + pad : a.x + (cx - w * 0.525) / z), a.y + a.h / 2, z, cx, rowH / 2); end = cam(Math.max(mid, b.x + b.w - pad), a.y + a.h / 2, z, cx, rowH / 2);
+      P = Math.min(620, rw * 0.92, (rh * (tall ? 0.86 : 0.94)) / 0.84);
+      pile.style.width = `${P}px`; pile.style.left = `${cx - P / 2}px`; pile.style.top = `${cy - P * 0.42}px`;
+      const c = P * 0.72, ch = c * 0.63, q = Math.max(d.w / 700, d.h / 783);
+      big = Math.min(1.5, (rw * 0.92) / c, (rh * 0.9) / ch);
+      const m = (inCard[2] * c * big) / (inAd[2] * q);
+      moon = cam(d.x + inAd[0] * q + (d.w - 700 * q) * 0.6 - ((inCard[0] - 0.5) * c * big) / m, d.y + inAd[1] * q - ((inCard[1] * c - ch / 2) * big) / m, m, cx, cy);
+    };
+    // 확대할 때 빈 칸이 보이지 않게 메뉴 사진은 가까이 왔을 때 한꺼번에 받는다
+    new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); stick.querySelectorAll('img').forEach((m) => { m.loading = 'eager'; }); } }, { rootMargin: '1800px' }).observe(counter);
+    const fly = (a, b, t) => ({ ...between(a, b, t), X: a.X + (b.X - a.X) * smooth(t), Y: a.Y + (b.Y - a.Y) * smooth(t) });
+    const say = (a, o, y) => { a.style.opacity = o.toFixed(3); a.style.visibility = o > 0.01 ? 'visible' : 'hidden'; a.style.transform = `translateY(${y.toFixed(1)}px)`; };
+    setCounter = (p = now) => {
+      now = p;
+      if (!W) sizeCounter();
+      const pan = part(p, 0.24, 0.52), v = p < 0.24 ? fly(home, row, part(p, 0.07, 0.24)) : p < 0.52 ? { ...row, x: row.x + (end.x - row.x) * (0.5 - Math.cos(Math.PI * pan) / 2) } : fly(end, moon, part(p, 0.52, 0.68));
+      const z = Math.exp(v.s), melt = ease(part(p, 0.665, 0.715)), fan = ease(part(p, 0.72, 0.85)), near = ease(part(p, 0.1, 0.19));
+      kb.style.transform = `translate(${(v.X - L - (v.x / 100) * W * z).toFixed(2)}px,${(v.Y - T - (v.y / 100) * H * z).toFixed(2)}px) scale(${z.toFixed(4)})`;
+      kb.style.opacity = (1 - ease(part(p, 0.695, 0.735))).toFixed(3);
+      kb.style.visibility = p < 0.735 ? 'visible' : 'hidden';
+      stick.style.setProperty('--k', near.toFixed(3));
+      if (veil) stick.style.setProperty('--veil', `${(veil[0] + (veil[1] - veil[0]) * ease(part(p, 0.54, 0.68))).toFixed(1)}px`);
+      const lit = p > 0.2 && p < 0.55 ? Math.min(4, Math.floor(pan * 5)) : -1;
+      sets.forEach((c, i) => c.classList.toggle('on', i === lit));
+      tab.classList.toggle('on', p > 0.08);
+      kb.style.setProperty('--dim', ease(part(p, 0.58, 0.67)).toFixed(3));
+      pile.style.opacity = melt.toFixed(3);
+      pile.style.visibility = melt > 0 ? 'visible' : 'hidden';
+      const c = P * 0.72, back = 1 - fan;
+      const put = (el, x, y, k, r) => { el.style.transform = `translate(${x.toFixed(2)}px,${y.toFixed(2)}px) rotate(${r.toFixed(2)}deg) scale(${k.toFixed(4)})`; };
+      put(sea, -0.14 * P * back, (P * 0.42 - c * 0.315) * back, 1 + (big - 1) * back, 7 * fan);
+      put(navy, 0, P * 0.4 * back, 1, 1 + 5 * back); put(luna, -P * 0.1 * back, P * 0.5 * back, 1, -5 - 9 * back);
+      navy.style.opacity = luna.style.opacity = part(fan, 0.05, 0.45).toFixed(3);
+      const gone = ease(part(p, 0.07, 0.13)), into = ease(part(p, 0.15, 0.23)), out = ease(part(p, 0.54, 0.61)), come = ease(part(p, 0.68, 0.76));
+      say(all, 1 - gone, -40 * gone); say(set, into * (1 - out), 50 * (1 - into) - 50 * out); say(pass, come, 50 * (1 - come));
+      steps.forEach((li, i) => { li.style.opacity = (0.3 + 0.7 * part(p, 0.77 + i * 0.04, 0.81 + i * 0.04)).toFixed(3); });
+    };
+  }
   // 큰 금액은 화면에 들어올 때 올라간다
   const count = new IntersectionObserver((es) => es.forEach(({ target: b, isIntersecting }) => {
     if (!isIntersecting) return;
@@ -445,13 +506,14 @@
       it.el.style.setProperty(name, next.toFixed(4));
       if (it.el === stage) setStep(next);
       if (it.el === tour) setAct(next);
+      if (it.el === counter) setCounter(next);
     });
     busy = moving;
     if (moving) requestAnimationFrame(frame);
   };
   const wake = () => { if (!busy) { busy = true; past = performance.now() - 8; requestAnimationFrame(frame); } };
   const track = document.querySelector('.track');
-  const size = () => { if (track) track.style.setProperty('--w', `${Math.max(0, track.offsetWidth - innerWidth)}px`); wake(); };
+  const size = () => { if (track) track.style.setProperty('--w', `${Math.max(0, track.offsetWidth - innerWidth)}px`); if (counter) { sizeCounter(); setCounter(); } wake(); };
   addEventListener('scroll', wake, { passive: true });
   addEventListener('resize', size);
   addEventListener('load', size);
