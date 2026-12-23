@@ -312,12 +312,12 @@ video{display:block;width:100%;object-fit:cover;background:var(--sea)}
 .tube a::after{content:"";position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px;border-radius:50%;background:var(--moon) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%230a0f29' d='M9 6.500v11l9-5.500z'/%3E%3C/svg%3E") center/62% no-repeat}
 
 /* 화면 안 이동 */
-.sub{position:sticky;top:calc(var(--hh) + 14px);z-index:12;height:0}
+.sub{display:flow-root;position:sticky;top:var(--hh);z-index:12;height:0}
 .sub nav{position:static;display:flex;flex-direction:row;align-items:center;border:0;justify-content:space-around;gap:0;width:min(720px,100% - 32px);margin:14px auto 0;padding:0 12px;background:#fff;border-radius:30px;box-shadow:0 6px 24px #0a0f2926;font:400 15px/1 var(--head)}
 .sub a{padding:19px 8px;border:0;white-space:nowrap}
 .sub a:hover,.sub a.on{font-weight:700;color:var(--ink);border:0}
 main{scroll-margin-top:0}
-.page{display:flow-root;scroll-margin-top:calc(var(--hh) - 100px);outline:0}
+.page{display:flow-root;scroll-margin-top:calc(var(--hh) - 100px);outline:0;overflow:visible clip}
 .joined .onward{display:none}
 #history,#space,#system,#steps{scroll-margin-top:calc(var(--hh) - 100px)}
 

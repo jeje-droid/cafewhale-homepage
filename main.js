@@ -634,6 +634,7 @@ const boot = () => {
       if (!p) return;
       e.preventDefault();
       const spot = a.hash && p.querySelector(`#${CSS.escape(a.hash.slice(1))}`);
+      if (e.detail) a.blur();
       note(); save();
       history.pushState(null, '', urlOf(p) + a.hash);
       enter(p);
