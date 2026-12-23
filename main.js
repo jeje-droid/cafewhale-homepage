@@ -8,6 +8,16 @@
   // 주소로 들어올 때는 그 자리에서 바로 시작하고, 그 뒤 이동만 부드럽게 한다
   addEventListener('load', () => setTimeout(() => document.documentElement.classList.add('glide-on'), 300));
 
+  // 휴대폰의 창업문의 띠: 내리면 숨고 올리면 나온다. 맨 위와 맨 아래에서는 늘 보인다
+  const call = document.querySelector('.quick');
+  let from = scrollY;
+  addEventListener('scroll', () => {
+    const end = document.documentElement.scrollHeight - innerHeight;
+    const y = Math.min(end, Math.max(0, scrollY));
+    if (y < 40 || y > end - 40) { call.classList.remove('down'); from = y; }
+    else if (Math.abs(y - from) > 8) { call.classList.toggle('down', y > from); from = y; }
+  }, { passive: true });
+
   // 첫 화면에 내리는 눈. 손끝이나 마우스가 지나가면 흩어진다
   const sky = document.querySelector('canvas.snow');
   if (sky) {

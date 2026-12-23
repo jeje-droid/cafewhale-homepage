@@ -822,7 +822,8 @@ figure{margin:0}blockquote{margin:0}cite{font-style:normal}
 @media(min-width:1101px){.show .bay{justify-items:start}.lab{grid-template-columns:1fr 1fr}.tell{padding-right:180px}}
 @media(max-width:1100px){
   :root{--cta:60px}body{padding-bottom:var(--cta)}
-  .quick{inset:auto 0 0}
+  .quick{inset:auto 0 0;transition:transform .3s cubic-bezier(.3,.7,.2,1)}
+  .quick.down:not(:has(:focus-visible)){transform:translateY(calc(100% + 24px))}
   .quick a{flex-direction:row;gap:10px;width:auto;height:var(--cta);border-radius:0;box-shadow:0 -6px 20px #0a0f2933}.quick a:hover{transform:none}
   .quick svg{width:24px}.quick span,.quick b{font-size:20px}
 }
