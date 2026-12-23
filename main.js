@@ -5,6 +5,9 @@
   const day = new Date(Date.now() + 324e5).toISOString().slice(5, 10);
   document.documentElement.classList.toggle('xmas-off', day < '11-15' || day > '12-25');
 
+  // 주소로 들어올 때는 그 자리에서 바로 시작하고, 그 뒤 이동만 부드럽게 한다
+  addEventListener('load', () => setTimeout(() => document.documentElement.classList.add('glide-on'), 300));
+
   // 첫 화면에 내리는 눈. 손끝이나 마우스가 지나가면 흩어진다
   const sky = document.querySelector('canvas.snow');
   if (sky) {
@@ -55,7 +58,7 @@
     fit();
     addEventListener('resize', fit);
     if (!calm) {
-      new IntersectionObserver(([e]) => { const was = on; on = e.isIntersecting; if (on && !was) { last = performance.now(); requestAnimationFrame(loop); } }).observe(sky);
+      new IntersectionObserver((es) => { const was = on; on = es[es.length - 1].isIntersecting; if (on && !was) { last = performance.now(); requestAnimationFrame(loop); } }).observe(sky);
       const move = (e) => { const r = sky.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; if (hand.x > -900) { hand.vx = x - hand.x; hand.vy = y - hand.y; } hand.x = x; hand.y = y; };
       const away = () => { hand.x = hand.y = -999; };
       sky.parentElement.addEventListener('pointermove', move);
@@ -177,9 +180,10 @@
       requestAnimationFrame(step);
     };
     drift(0);
-    new IntersectionObserver(([e]) => {
-      if (e.isIntersecting === on) return;
-      on = e.isIntersecting;
+    new IntersectionObserver((es) => {
+      const seen = es[es.length - 1].isIntersecting;
+      if (seen === on) return;
+      on = seen;
       reel.getAnimations({ subtree: true }).forEach((a) => { if (a.playState !== 'finished') a[on ? 'play' : 'pause'](); });
       if (on) {
         clip.forEach((v) => { if (v) v.preload = 'auto'; });
@@ -219,43 +223,6 @@
     turn.textContent = on ? '한글로 보기' : '고래어로 보기';
   });
 
-  // 머신 모형의 시점을 고른 곳으로 옮긴다
-  const aim = (rig, key) => {
-    const spot = [...rig.querySelectorAll('.spot')].find((s) => (s.dataset.part || s.hash.slice(1)) === key);
-    const [x, y, z] = spot ? spot.dataset.cam.split(' ') : [50, 50, 1];
-    rig.dataset.at = spot ? key : 'all';
-    if (key === 'screen' || key === 'remote') embed(rig.querySelector('.live'));
-    const w = rig.querySelector('.world').style;
-    w.setProperty('--cx', `${x}%`); w.setProperty('--cy', `${y}%`); w.setProperty('--cs', z);
-  };
-  const lab = document.getElementById('lab');
-  if (lab) {
-    const rig = lab.querySelector('.rig');
-    const panes = [...lab.querySelectorAll('.pane')];
-    const open = (key, move) => {
-      const to = panes.find((p) => p.dataset.pane === key) || panes[0];
-      panes.forEach((p) => p.classList.toggle('on', p === to));
-      aim(rig, to.dataset.pane);
-      if (move && (lab.getBoundingClientRect().top < -40 || innerWidth <= 900)) scrollTo({ top: scrollY + lab.getBoundingClientRect().top - document.querySelector('.top').offsetHeight, behavior: calm ? 'auto' : 'smooth' });
-    };
-    lab.querySelectorAll('[data-part]').forEach((b) => b.addEventListener('click', () => {
-      open(b.dataset.part, true);
-      history.replaceState(null, '', b.dataset.part === 'all' ? location.pathname : `#${b.dataset.part}`);
-      const h = lab.querySelector('.pane.on :is(h1,h2)');
-      h.tabIndex = -1;
-      h.focus({ preventScroll: true });
-    }));
-    const fromHash = () => {
-      const key = location.hash.slice(1);
-      const known = panes.some((p) => p.dataset.pane === key);
-      if (known || !lab.querySelector('.pane.on')) open(known ? key : 'all');
-      if (known) scrollTo({ top: 0, behavior: 'instant' });
-    };
-    fromHash();
-    addEventListener('hashchange', fromHash);
-    addEventListener('load', fromHash);
-  }
-
   // 실제 앱 체험 화면(kiosk/)을 1280x720으로 띄워 자리에 맞게 줄인다
   const embed = (box) => {
     if (box.querySelector('iframe')) return;
@@ -266,7 +233,36 @@
     new ResizeObserver(() => box.style.setProperty('--fit', box.clientWidth / 1280)).observe(box);
     box.append(f);
   };
-  document.querySelectorAll('[data-app=now]').forEach((box) => new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); embed(box); } }, { rootMargin: '400px' }).observe(box));
+  // 머신 모형의 시점을 고른 곳으로 옮긴다
+  const aim = (rig, key) => {
+    const spot = [...rig.querySelectorAll('.spot')].find((s) => s.hash.slice(1) === key);
+    const [x, y, z] = spot ? spot.dataset.cam.split(' ') : [50, 50, 1];
+    rig.dataset.at = spot ? key : 'all';
+    if (key === 'screen' || key === 'remote') embed(rig.querySelector('.live'));
+    const w = rig.querySelector('.world').style;
+    w.setProperty('--cx', `${x}%`); w.setProperty('--cy', `${y}%`); w.setProperty('--cs', z);
+  };
+  // 머신과 앱: 설명을 내리고 올리는 대로 머신의 시점이 따라간다. 빠르게 지나치는 칸은 건너뛴다
+  const lab = document.getElementById('lab');
+  if (lab) {
+    const rig = lab.querySelector('.rig'), bay = lab.querySelector('.bay'), panes = [...lab.querySelectorAll('.pane')];
+    let at = null, wait = 0;
+    const look = () => {
+      const b = bay.getBoundingClientRect(), beside = b.width < lab.clientWidth * 0.9;
+      const line = beside ? innerHeight * 0.55 : b.bottom + (innerHeight - b.bottom) * 0.5;
+      const first = !at;
+      const now = (first && panes.find((p) => p.id === location.hash.slice(1))) || panes.filter((p) => p.getBoundingClientRect().top < line).pop() || panes[0];
+      if (now === at) return;
+      at = now;
+      clearTimeout(wait);
+      const go = () => { panes.forEach((p) => p.classList.toggle('on', p === now)); aim(rig, now.id); };
+      if (first) go(); else wait = setTimeout(go, 110);
+    };
+    addEventListener('scroll', look, { passive: true });
+    addEventListener('resize', look);
+    look();
+  }
+  document.querySelectorAll('[data-app=now]').forEach((box) => new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); embed(box); } }, { rootMargin: '400px' }).observe(box));
   const wideApp = document.querySelector('.wide-app');
   if (wideApp) {
     document.querySelector('.full').addEventListener('click', () => { wideApp.showModal(); embed(wideApp.querySelector('.app')); });
