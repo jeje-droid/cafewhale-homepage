@@ -138,18 +138,18 @@
   }
 
   // 첫 화면: 고래 컵, 김 나는 크레마 커피, 솟는 고래를 짧게 이어 저절로 반복한다
-  // 다음 장면이 오른쪽에서 밀고 들어와 앞 장면을 덮는다(겹쳐 비치지 않는다). 영상이 준비되지 않으면 컵에 머문다
+  // 세 장면이 같은 속도로 다가오고, 초점이 풀린 사이에 다음 장면으로 바뀐다. 영상이 준비되지 않으면 컵에 머문다
   const reel = document.querySelector('.reel');
   if (reel && !calm) {
     const cuts = [...reel.querySelectorAll('.rl')], stay = [2.2, 2.6, 3.6];
-    const zoom = [[1, 1.14], [1.14, 1.02], [1.08, 1]];
+    const melt = 1.6;
     const clip = cuts.map((c) => c.querySelector('video'));
     const mist = cuts[1].querySelector('canvas'), g = mist.getContext('2d'), puff = document.createElement('canvas');
     puff.width = puff.height = 128;
     const m = puff.getContext('2d'), q = m.createRadialGradient(64, 64, 0, 64, 64, 64);
     q.addColorStop(0, '#ffffff'); q.addColorStop(0.45, '#ffffff66'); q.addColorStop(1, '#ffffff00');
     m.fillStyle = q; m.fillRect(0, 0, 128, 128);
-    let w = 0, h = 0, on = false, last = 0, cur = 0, t = 0, due = 0, puffs = [];
+    let w = 0, h = 0, on = false, last = 0, cur = 0, t = 0, due = 0, puffs = [], prev = -1;
     const size = () => { w = reel.clientWidth; h = reel.clientHeight; mist.width = w / 2; mist.height = h / 2; g.setTransform(0.5, 0, 0, 0.5, 0, 0); };
     size();
     addEventListener('resize', size);
@@ -168,10 +168,19 @@
         g.drawImage(puff, p.x - r * 0.62, p.y - r * 1.25, r * 1.24, r * 2.5);
       });
     };
-    const drift = (i) => cuts[i].querySelector('.near').animate(zoom[i].map((z) => ({ transform: `scale(${z})` })), { duration: stay[i] * 1000 + 900, easing: 'cubic-bezier(.2,.5,.5,1)', fill: 'both' });
+    const drift = (i) => { const n = stay[i] + melt; cuts[i].querySelector('.near').animate([{ transform: 'scale(1.01)' }, { transform: `scale(${1.01 * Math.exp(0.03 * n)})` }], { duration: n * 1000, easing: 'linear', fill: 'both' }); };
+    // 바뀌는 동안 초점이 살짝 풀렸다가 다음 장면에서 맞는다. 두 장면은 가장 흐릴 때만 섞인다
+    const haze = document.createElement('i');
+    haze.className = 'haze';
+    reel.append(haze);
+    const bloom = (c, u) => {
+      const n = Math.max(0, Math.min(1, (u - 0.26) / 0.44)), b = Math.sin(Math.PI * u) ** 2 * Math.max(w, h) * 0.024;
+      c.style.opacity = (n * n * (3 - 2 * n)).toFixed(3);
+      haze.style.webkitBackdropFilter = haze.style.backdropFilter = b > 0.2 ? `blur(${b.toFixed(1)}px)` : 'none';
+    };
     const show = (i) => {
       const old = cur;
-      cur = i; t = 0;
+      prev = old; cur = i; t = 0;
       cuts.forEach((c, k) => { c.style.zIndex = k === i ? 3 : k === old ? 2 : 1; c.style.visibility = k === i || k === old ? 'visible' : 'hidden'; });
       reel.classList.toggle('go-on', i > 0);
       if (i === 1) { puffs = []; for (let k = 0; k < 34; k += 1) blow(Math.random()); }
@@ -179,13 +188,14 @@
       // 기기가 자동 재생을 막으면 컵에 머문다
       if (v) { v.muted = true; v.currentTime = 0; v.play().catch((e) => { if (e.name === 'NotAllowedError' && cur) { stay[0] = Infinity; show(0); } }); }
       drift(i);
-      cuts[i].animate([{ clipPath: 'inset(0 0 0 100%)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 750, easing: 'cubic-bezier(.76,0,.18,1)' }).onfinish = () => { if (cur === i) cuts[old].style.visibility = 'hidden'; };
+      bloom(cuts[i], 0);
     };
     const step = (now) => {
       if (!on) return;
       const dt = Math.min(1, Math.max(0, (now - last) / 1000)), next = (cur + 1) % 3;
       last = now; t += dt;
-      if (cur === 1 || (cur === 2 && t < 0.8)) steam(Math.min(0.1, dt));
+      if (cur === 1 || (cur === 2 && t < melt)) steam(Math.min(0.1, dt));
+      if (prev >= 0) { bloom(cuts[cur], Math.min(1, t / melt)); if (t >= melt) { cuts[prev].style.visibility = 'hidden'; prev = -1; } }
       if (t > stay[cur] && (!clip[next] || clip[next].readyState >= 3)) show(next);
       requestAnimationFrame(step);
     };
@@ -243,34 +253,82 @@
     new ResizeObserver(() => box.style.setProperty('--fit', box.clientWidth / 1280)).observe(box);
     box.append(f);
   };
-  // 머신 모형의 시점을 고른 곳으로 옮긴다
-  const aim = (rig, key) => {
-    const spot = [...rig.querySelectorAll('.spot')].find((s) => s.hash.slice(1) === key);
-    const [x, y, z] = spot ? spot.dataset.cam.split(' ') : [50, 50, 1];
-    rig.dataset.at = spot ? key : 'all';
-    if (key === 'screen' || key === 'remote') embed(rig.querySelector('.live'));
-    const w = rig.querySelector('.world').style;
-    w.setProperty('--cx', `${x}%`); w.setProperty('--cy', `${y}%`); w.setProperty('--cs', z);
+  // 머신 모형의 시점. 스크롤 위치가 곧 카메라 위치라서 따로 움직이는 구간이 없다
+  // 휠이 한 칸씩 끊겨 들어와도 속도가 이어지게 따라간다
+  const follow = (o, goal, dt) => {
+    const w = 15, c = o.x - goal, q = (o.v + w * c) * dt, d = Math.exp(-w * dt);
+    o.v = (o.v - w * q) * d; o.x = goal + (c + q) * d;
+    if (Math.abs(o.x - goal) < 0.0004 && Math.abs(o.v) < 0.004) { o.x = goal; o.v = 0; }
+    return o.x;
   };
-  // 머신과 앱: 설명을 내리고 올리는 대로 머신의 시점이 따라간다. 빠르게 지나치는 칸은 건너뛴다
+  const smooth = (t) => t * t * t * (t * (t * 6 - 15) + 10);
+  const view = (rig, key) => {
+    const spot = [...rig.querySelectorAll('.spot')].find((s) => s.hash.slice(1) === key);
+    const [x, y, z] = spot ? spot.dataset.cam.split(' ').map(Number) : [50, 50, 1];
+    return { x, y, s: Math.log(z), k: spot ? 1 : 0, live: key === 'screen' || key === 'remote' ? 1 : 0, brew: key === 'brew' ? 1 : 0, care: key === 'care' ? 1 : 0 };
+  };
+  const late = (n) => Math.max(0, Math.min(1, (n - 0.45) / 0.5));
+  const between = (a, b, t) => {
+    const e = smooth(t), o = {};
+    if (e <= 0) return a;
+    if (e >= 1) return b;
+    // 가까이 본 곳에서 다른 곳으로 옮길 때는 살짝 물러났다가 다가간다
+    const away = Math.min(a.s, b.s, Math.hypot(a.x - b.x, a.y - b.y) / 100) * 4 * e * (1 - e);
+    o.s = a.s + (b.s - a.s) * e - away;
+    ['x', 'y'].forEach((q) => { o[q] = b.s >= a.s ? b[q] - (b[q] - a[q]) * (1 - e) * Math.exp(a.s - o.s) : a[q] - (a[q] - b[q]) * e * Math.exp(b.s - o.s); });
+    o.k = a.k + (b.k - a.k) * e;
+    ['live', 'brew', 'care'].forEach((q) => { o[q] = a[q] && b[q] ? 1 : Math.max(a[q] * late(1 - e), b[q] * late(e)); });
+    return o;
+  };
+  const along = (views, f) => { const i = Math.min(views.length - 2, Math.max(0, Math.floor(f))); return between(views[i], views[i + 1], Math.max(0, Math.min(1, f - i))); };
+  const pose = (rig, v, key) => {
+    const z = Math.exp(v.s);
+    rig.querySelector('.world').style.transform = `translate(${(50 - v.x * z).toFixed(3)}%,${(50 - v.y * z).toFixed(3)}%) scale(${z.toFixed(4)})`;
+    ['k', 'live', 'brew', 'care'].forEach((q) => rig.parentElement.style.setProperty(`--${q}`, v[q].toFixed(3)));
+    rig.classList.toggle('close', v.k > 0.3);
+    if (rig.dataset.at !== key) rig.dataset.at = key;
+  };
+  const ready = (rig) => new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); embed(rig.querySelector('.live')); } }, { rootMargin: '600px' }).observe(rig);
+  // 머신과 앱: 설명을 내리고 올리는 만큼 머신의 시점과 글의 밝기가 따라간다. 번호를 누르면 그곳으로 바로 다가간다
   const lab = document.getElementById('lab');
   if (lab) {
-    const rig = lab.querySelector('.rig'), bay = lab.querySelector('.bay'), panes = [...lab.querySelectorAll('.pane')];
-    let at = null, wait = 0;
-    const look = () => {
+    const rig = lab.querySelector('.rig'), bay = lab.querySelector('.bay'), panes = [...lab.querySelectorAll('.pane')], views = panes.map((p) => view(rig, p.id));
+    const where = () => {
       const b = bay.getBoundingClientRect(), beside = b.width < lab.clientWidth * 0.9;
-      const line = beside ? innerHeight * 0.55 : b.bottom + (innerHeight - b.bottom) * 0.5;
-      const first = !at;
-      const now = (first && panes.find((p) => p.id === location.hash.slice(1))) || panes.filter((p) => p.getBoundingClientRect().top < line).pop() || panes[0];
-      if (now === at) return;
-      at = now;
-      clearTimeout(wait);
-      const go = () => { panes.forEach((p) => p.classList.toggle('on', p === now)); aim(rig, now.id); };
-      if (first) go(); else wait = setTimeout(go, 110);
+      const from = innerHeight * 0.92, to = beside ? innerHeight * 0.3 : b.bottom + (innerHeight - b.bottom) * 0.12;
+      let f = 0;
+      panes.forEach((p, i) => { if (i) f += Math.max(0, Math.min(1, (from - p.getBoundingClientRect().top) / (from - to))); });
+      return f;
     };
-    addEventListener('scroll', look, { passive: true });
-    addEventListener('resize', look);
-    look();
+    let f = null, soft = null, last = 0, run = false, now = null, fly = null;
+    const flyTo = (i) => { if (i >= 0) { fly = { i, from: now, t0: performance.now() }; wake(); } };
+    const tick = (time) => {
+      const goal = where(), dt = Math.min(0.1, (time - last) / 1000);
+      last = time;
+      if (!soft || calm) soft = { x: goal, v: 0 };
+      f = follow(soft, goal, Math.max(0.001, dt));
+      const seen = calm ? Math.round(f) : f;
+      panes.forEach((p, i) => p.style.setProperty('--on', Math.max(0, Math.min(1, 1.25 - Math.abs(seen - i) * 1.25)).toFixed(3)));
+      let at = Math.round(seen);
+      if (fly) {
+        const u = calm || !fly.from ? 1 : Math.min(1, (time - fly.t0) / 1100);
+        now = u < 1 ? between(fly.from, views[fly.i], u) : views[fly.i];
+        at = fly.i;
+        // 고른 칸에 닿으면 다시 스크롤에 맡긴다
+        if (u === 1 && (Math.abs(f - fly.i) < 0.01 || time - fly.t0 > 2500)) fly = null;
+      } else now = along(views, seen);
+      pose(rig, now, panes[at].id);
+      run = !!fly || f !== goal || soft.v !== 0;
+      if (run) requestAnimationFrame(tick);
+    };
+    const wake = () => { if (!run) { run = true; last = performance.now(); requestAnimationFrame(tick); } };
+    lab.addEventListener('click', (e) => { const a = e.target.closest('a[href*="#"]'); if (a) flyTo(panes.findIndex((p) => `#${p.id}` === a.hash)); });
+    ['wheel', 'touchmove'].forEach((n) => addEventListener(n, () => { if (fly && fly.from) { fly = null; } }, { passive: true }));
+    addEventListener('scroll', wake, { passive: true });
+    addEventListener('resize', wake);
+    ready(rig);
+    flyTo(panes.findIndex((p) => `#${p.id}` === location.hash));
+    tick(performance.now());
   }
   document.querySelectorAll('[data-app=now]').forEach((box) => new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); embed(box); } }, { rootMargin: '400px' }).observe(box));
   const wideApp = document.querySelector('.wide-app');
@@ -329,13 +387,17 @@
     scrollTo({ top: scrollY + r.top - top.offsetHeight + (r.height - innerHeight + top.offsetHeight) * (i + 0.5) / 3, behavior: 'smooth' });
   }));
   const tour = document.querySelector('.show');
-  let act = -1;
+  const acts = tour ? [...tour.querySelectorAll('.acts article')] : [], rigs = tour && tour.querySelector('.rig'), stops = ['all', 'screen', 'owner', 'customer'], shots = tour ? stops.map((k) => view(rigs, k)) : [];
+  if (tour) ready(rigs);
   const setAct = (p) => {
-    const n = Math.min(3, Math.floor(p * 4));
-    if (n === act) return;
-    act = n;
-    tour.querySelectorAll('.acts article').forEach((a, i) => a.classList.toggle('on', i === n));
-    aim(tour.querySelector('.rig'), ['all', 'screen', 'owner', 'customer'][n]);
+    const f = [0.03, 0.35, 0.67].reduce((n, a) => n + clamp((p - a) / 0.26, 0, 1), 0), i = Math.min(2, Math.floor(f)), e = i + smooth(f - i);
+    acts.forEach((a, n) => {
+      const d = e - n, o = clamp(1 - Math.abs(d) * 2, 0, 1);
+      a.style.opacity = o.toFixed(3);
+      a.style.transform = `translateY(${(-d * 70).toFixed(1)}px)`;
+      a.style.visibility = o > 0.01 ? 'visible' : 'hidden';
+    });
+    pose(rigs, along(shots, f), stops[Math.round(f)]);
   };
   // 큰 금액은 화면에 들어올 때 올라간다
   const count = new IntersectionObserver((es) => es.forEach(({ target: b, isIntersecting }) => {
@@ -347,16 +409,20 @@
   }), { threshold: 0.6 });
   document.querySelectorAll('[data-count]').forEach((b) => count.observe(b));
   let busy = false;
-  const frame = () => {
+  let past = 0;
+  const frame = (time = 0) => {
+    const dt = Math.min(0.1, Math.max(0.001, (time - past) / 1000));
+    past = time;
     const hh = top.offsetHeight;
     let moving = false;
     const goal = items.map((it) => read[it.k](it.el.getBoundingClientRect(), innerHeight, hh));
     items.forEach((it, i) => {
       const [name, v] = goal[i];
-      const next = it.now === null || Math.abs(v - it.now) < 0.0008 ? v : it.now + (v - it.now) * 0.16;
+      if (!it.soft) it.soft = { x: v, v: 0 };
+      const next = follow(it.soft, v, dt);
+      if (it.soft.v !== 0) moving = true;
       if (next === it.now) return;
       it.now = next;
-      if (next !== v) moving = true;
       it.el.style.setProperty(name, next.toFixed(4));
       if (it.el === stage) setStep(next);
       if (it.el === tour) setAct(next);
@@ -364,7 +430,7 @@
     busy = moving;
     if (moving) requestAnimationFrame(frame);
   };
-  const wake = () => { if (!busy) { busy = true; requestAnimationFrame(frame); } };
+  const wake = () => { if (!busy) { busy = true; past = performance.now() - 8; requestAnimationFrame(frame); } };
   const track = document.querySelector('.track');
   const size = () => { if (track) track.style.setProperty('--w', `${Math.max(0, track.offsetWidth - innerWidth)}px`); wake(); };
   addEventListener('scroll', wake, { passive: true });
