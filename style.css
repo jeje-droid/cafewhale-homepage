@@ -1031,7 +1031,7 @@ figure{margin:0}blockquote{margin:0}cite{font-style:normal}
 .page-index .drinks::before{bottom:calc(100% - 2px);background:linear-gradient(var(--dawn),var(--mist))}
 .page-index .drinks::after{top:calc(100% - 2px);background:linear-gradient(0deg,var(--dawn),var(--mist))}
 .joined .page-index::after{margin-bottom:-1px;background:linear-gradient(0deg,var(--dawn),#fff)}
-.whale::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(var(--sea),#0a0f29b8 9%,#0a0f294d 20%,#0a0f2900 32%,#fff0 68%,#ffffff4d 82%,#ffffffb8 92%,#fff)}
+.whale::after{content:"";position:absolute;inset:-1px 0;pointer-events:none;background:linear-gradient(var(--sea),#0a0f29b8 9%,#0a0f294d 20%,#0a0f2900 32%,#fff0 68%,#ffffff4d 82%,#ffffffb8 92%,#fff)}
 .whale .wrap{z-index:1}
 .dawn,.dusk{display:block;height:var(--dusk);margin:-1px 0;pointer-events:none;background:linear-gradient(var(--turn,180deg),var(--dawn),var(--day,#fff))}
 .dusk{--turn:0deg}.misty{--day:var(--mist)}.creamy{--day:var(--cream)}
@@ -1043,8 +1043,8 @@ figure{margin:0}blockquote{margin:0}cite{font-style:normal}
 .desk{margin-top:0;background:linear-gradient(var(--sea),#0a0f2900 28%,#0a0f2900 72%,var(--sea)),linear-gradient(120deg,#0a0f29,#1b2963)}
 .dusk:has(+.desk){margin-top:clamp(40px,4vw,80px)}
 .vista{position:relative;overflow:hidden}.vista .spread{display:block}
-.vista::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(var(--sea),#0a0f29b8 9%,#0a0f294d 20%,#0a0f2900 32%,#fff0 70%,#ffffff4d 83%,#ffffffb8 93%,#fff)}
-.film{position:relative}.film::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(var(--sea),#0a0f2900 18%,#0a0f2900 72%,#0a0f29a6 90%,var(--sea))}
+.vista::after{content:"";position:absolute;inset:-1px 0;pointer-events:none;background:linear-gradient(var(--sea),#0a0f29b8 9%,#0a0f294d 20%,#0a0f2900 32%,#fff0 70%,#ffffff4d 83%,#ffffffb8 93%,#fff)}
+.film{position:relative}.film::after{content:"";position:absolute;inset:-1px 0;pointer-events:none;background:linear-gradient(var(--sea),#0a0f2900 18%,#0a0f2900 72%,#0a0f29a6 90%,var(--sea))}
 .ask::after{content:"";position:absolute;z-index:-1;inset:56% 0 0;pointer-events:none;background:linear-gradient(#0a0f2900,var(--sea) 92%)}
 .try{background:linear-gradient(var(--mist) calc(100% - var(--dusk)),#fff)}
 .vision{background:linear-gradient(#fff,var(--cream) var(--dusk))}.vision h2 b{display:block;text-wrap:balance}
@@ -1055,3 +1055,5 @@ figure{margin:0}blockquote{margin:0}cite{font-style:normal}
 @media(max-width:900px),(max-aspect-ratio:1/1){.show .bay,.lab .bay{background:linear-gradient(var(--sea),#0a0f2900 34%),radial-gradient(circle at 50% 36%,#2a3b86 0,#141d4a 42%,#0a0f29 78%)}}
 @media(max-width:480px){.vision h2{font-size:25px}.ask .call{padding:26px 16px;gap:12px}.ask .call strong{white-space:nowrap}}
 @media(max-height:500px){.shrink .stick::after{content:"";position:absolute;inset:80% 0 0;pointer-events:none;opacity:calc(var(--p,1)*4 - 3);background:linear-gradient(#fff0,#ffffff4d 45%,#ffffffb8 78%,#fff)}}
+/* 어두운 구역끼리 맞닿은 자리에 바탕색 실금이 비치지 않게 1px 겹친다 */
+.door+.show,.counter+.whale,.film+.whale,.interior+.shrink,.banner+.story,.story+.film,.ask+.help,.banner+.vista,.joined .page-tech,.joined .page-menu,.joined .page-brand{margin-top:-1px}

@@ -221,7 +221,7 @@ const boot = () => {
   if (calm) vids.forEach((v) => { v.controls = true; });
   else {
     const io = new IntersectionObserver((es) => es.forEach(({ target: v, isIntersecting }) => {
-      if (isIntersecting) v.play().catch(() => { v.controls = true; }); else v.pause();
+      if (isIntersecting) v.play().catch((e) => { if (e.name === 'NotAllowedError') v.controls = true; }); else v.pause();
     }), { threshold: 0.15 });
     vids.forEach((v) => { v.muted = true; io.observe(v); });
     const near = new IntersectionObserver((es) => es.forEach(({ target: t, isIntersecting }) => {
@@ -675,9 +675,23 @@ const boot = () => {
     }, { rootMargin: '1200px' }).observe(byKey('stores'));
 
     const m = history.state?.mark, spot = location.hash && own.querySelector(`#${CSS.escape(location.hash.slice(1))}`);
-    if (m) back(m); else if (spot) spot.scrollIntoView({ behavior: 'instant' });
+    const land = () => {
+      if (m) back(m);
+      else if (spot) spot.scrollIntoView({ behavior: 'instant' });
+      else if (own !== pages[0]) go(scrollY + own.getBoundingClientRect().top - top.offsetHeight);
+    };
+    if (m || spot) land();
     note();
     dispatchEvent(new Event('leap'));
+    // 사파리는 여는 동안 자리를 한 번 더 옮길 때가 있다. 손대기 전이면 처음 자리로 돌려놓는다
+    const acts = ['touchstart', 'pointerdown', 'mousedown', 'wheel', 'keydown', 'popstate'], timers = [250, 700, 1300, 2000].map((ms) => setTimeout(() => {
+      const y = scrollY;
+      land();
+      if (Math.abs(scrollY - y) > 2) { note(); dispatchEvent(new Event('leap')); }
+      if (ms === 2000) free();
+    }, ms));
+    const free = () => { timers.forEach(clearTimeout); acts.forEach((n) => removeEventListener(n, free, true)); };
+    acts.forEach((n) => addEventListener(n, free, { capture: true, passive: true }));
   };
 
   const robot = /bot|crawl|spider|slurp|yeti/i.test(navigator.userAgent);
