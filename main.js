@@ -265,7 +265,7 @@
   const view = (rig, key) => {
     const spot = [...rig.querySelectorAll('.spot')].find((s) => s.hash.slice(1) === key);
     const [x, y, z] = spot ? spot.dataset.cam.split(' ').map(Number) : [50, 50, 1];
-    return { x, y, s: Math.log(z), k: spot ? 1 : 0, live: key === 'screen' || key === 'remote' ? 1 : 0, brew: key === 'brew' ? 1 : 0, care: key === 'care' ? 1 : 0 };
+    return { x, y, s: Math.log(z), k: spot ? 1 : 0, live: key === 'screen' || key === 'remote' ? 1 : 0, brew: key === 'brew' ? 1 : 0, care: key === 'care' ? 1 : 0, solo: key === 'customer' || key === 'owner' ? 1 : 0 };
   };
   const late = (n) => Math.max(0, Math.min(1, (n - 0.45) / 0.5));
   const between = (a, b, t) => {
@@ -277,14 +277,14 @@
     o.s = a.s + (b.s - a.s) * e - away;
     ['x', 'y'].forEach((q) => { o[q] = b.s >= a.s ? b[q] - (b[q] - a[q]) * (1 - e) * Math.exp(a.s - o.s) : a[q] - (a[q] - b[q]) * e * Math.exp(b.s - o.s); });
     o.k = a.k + (b.k - a.k) * e;
-    ['live', 'brew', 'care'].forEach((q) => { o[q] = a[q] && b[q] ? 1 : Math.max(a[q] * late(1 - e), b[q] * late(e)); });
+    ['live', 'brew', 'care', 'solo'].forEach((q) => { o[q] = a[q] && b[q] ? 1 : Math.max(a[q] * late(1 - e), b[q] * late(e)); });
     return o;
   };
   const along = (views, f) => { const i = Math.min(views.length - 2, Math.max(0, Math.floor(f))); return between(views[i], views[i + 1], Math.max(0, Math.min(1, f - i))); };
   const pose = (rig, v, key) => {
     const z = Math.exp(v.s);
     rig.querySelector('.world').style.transform = `translate(${(50 - v.x * z).toFixed(3)}%,${(50 - v.y * z).toFixed(3)}%) scale(${z.toFixed(4)})`;
-    ['k', 'live', 'brew', 'care'].forEach((q) => rig.parentElement.style.setProperty(`--${q}`, v[q].toFixed(3)));
+    ['k', 'live', 'brew', 'care', 'solo'].forEach((q) => rig.parentElement.style.setProperty(`--${q}`, v[q].toFixed(3)));
     rig.classList.toggle('close', v.k > 0.3);
     if (rig.dataset.at !== key) rig.dataset.at = key;
   };
@@ -387,18 +387,35 @@
     scrollTo({ top: scrollY + r.top - top.offsetHeight + (r.height - innerHeight + top.offsetHeight) * (i + 0.5) / 3, behavior: 'smooth' });
   }));
   const tour = document.querySelector('.show');
-  const acts = tour ? [...tour.querySelectorAll('.acts article')] : [], rigs = tour && tour.querySelector('.rig'), stops = ['all', 'screen', 'owner', 'customer'], shots = tour ? stops.map((k) => view(rigs, k)) : [];
+  const acts = tour ? [...tour.querySelectorAll('.acts article')] : [], rigs = tour && tour.querySelector('.rig'), stops = ['all', ...(tour ? [...tour.querySelectorAll('.stops a')].map((a) => a.hash.slice(1)) : [])], shots = tour ? stops.map((k) => view(rigs, k)) : [];
   if (tour) ready(rigs);
+  // 번호 일곱 개를 스크롤 한 구간씩 차례로 지난다. 번호를 누르면 사이를 건너뛰고 바로 다가간다
+  const gap = 0.138, span = 0.112, knobs = tour ? [...tour.querySelectorAll('.stops a')] : [];
+  let hop = null, spotNow = null, words = 0;
   const setAct = (p) => {
-    const f = [0.03, 0.35, 0.67].reduce((n, a) => n + clamp((p - a) / 0.26, 0, 1), 0), i = Math.min(2, Math.floor(f)), e = i + smooth(f - i);
+    const f = knobs.reduce((n, _, k) => n + clamp((p - 0.02 - k * gap) / span, 0, 1), 0), i = Math.min(knobs.length - 1, Math.floor(f)), e = i + smooth(f - i);
+    const u = hop ? Math.min(1, (performance.now() - hop.t0) / 1000) : 1;
     acts.forEach((a, n) => {
-      const d = e - n, o = clamp(1 - Math.abs(d) * 2, 0, 1);
+      const past = hop && u < 0.5, d = (past ? hop.words : e) - n, o = clamp(1 - Math.abs(d) * 2, 0, 1) * (hop ? Math.abs(u * 2 - 1) : 1);
       a.style.opacity = o.toFixed(3);
       a.style.transform = `translateY(${(-d * 70).toFixed(1)}px)`;
       a.style.visibility = o > 0.01 ? 'visible' : 'hidden';
     });
-    pose(rigs, along(shots, f), stops[Math.round(f)]);
+    const goal = along(shots, f), at = Math.round(f);
+    spotNow = u < 1 ? between(hop.from, goal, u) : goal;
+    if (u === 1) { hop = null; words = e; }
+    pose(rigs, spotNow, stops[at]);
+    knobs.forEach((a, n) => { a.classList.toggle('on', n + 1 === at); if (n + 1 === at) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
   };
+  if (tour) tour.addEventListener('click', (e) => {
+    const a = e.target.closest('.stops a, .spot');
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    const r = tour.getBoundingClientRect(), hh = top.offsetHeight, k = stops.indexOf(a.hash.slice(1)) - 1;
+    hop = { from: spotNow, words, t0: performance.now() };
+    scrollTo({ top: scrollY + r.top - hh + (r.height - innerHeight + hh) * (0.02 + k * gap + (span + gap) / 2), behavior: 'instant' });
+    wake();
+  });
   // 큰 금액은 화면에 들어올 때 올라간다
   const count = new IntersectionObserver((es) => es.forEach(({ target: b, isIntersecting }) => {
     if (!isIntersecting) return;
@@ -418,10 +435,12 @@
     const goal = items.map((it) => read[it.k](it.el.getBoundingClientRect(), innerHeight, hh));
     items.forEach((it, i) => {
       const [name, v] = goal[i];
-      if (!it.soft) it.soft = { x: v, v: 0 };
+      const leap = hop && it.el === tour;
+      if (!it.soft || leap) it.soft = { x: v, v: 0 };
+      if (leap) moving = true;
       const next = follow(it.soft, v, dt);
       if (it.soft.v !== 0) moving = true;
-      if (next === it.now) return;
+      if (next === it.now && !leap) return;
       it.now = next;
       it.el.style.setProperty(name, next.toFixed(4));
       if (it.el === stage) setStep(next);
