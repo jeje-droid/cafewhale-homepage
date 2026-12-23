@@ -531,3 +531,15 @@
     spy();
   }
 })();
+
+// 서버가 잠깐 바빠 받지 못한 사진은 조금 뒤 다시 받는다
+(() => {
+  const again = (m) => {
+    const n = +(m.dataset.again || 0);
+    if (n >= 4) return;
+    m.dataset.again = n + 1;
+    setTimeout(() => { m.src = m.getAttribute('src'); }, 700 * (n + 1));
+  };
+  document.addEventListener('error', (e) => { if (e.target instanceof HTMLImageElement) again(e.target); }, true);
+  document.querySelectorAll('img').forEach((m) => { if (m.complete && !m.naturalWidth && m.loading !== 'lazy' && m.getAttribute('src')) again(m); });
+})();
