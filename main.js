@@ -415,54 +415,6 @@ const boot = () => {
     const r = stage.getBoundingClientRect();
     scrollTo({ top: scrollY + r.top - top.offsetHeight + (r.height - innerHeight + top.offsetHeight) * (i + 0.5) / 3, behavior: 'smooth' });
   }));
-  const tour = document.querySelector('.show');
-  const acts = tour ? [...tour.querySelectorAll('.acts article')] : [], rigs = tour && tour.querySelector('.rig'), stops = ['all', ...(tour ? [...tour.querySelectorAll('.stops a')].flatMap((a) => (a.hash === '#screen' ? ['screen', 'earn', 'paper'] : a.hash.slice(1))) : [])], shots = tour ? stops.map((k) => view(rigs, k)) : [];
-  if (tour) ready(rigs);
-  // 번호 일곱 개를 차례로 지난다. 1번은 주문, 포인트 적립, 영수증 세 구간이다. 번호를 누르면 사이를 건너뛰고 바로 다가간다
-  const last = stops.length - 1, gap = 0.964 / Math.max(1, last), span = gap * 0.8, knobs = tour ? [...tour.querySelectorAll('.stops a')] : [];
-  let hop = null, spotNow = null, words = 0, tall = [];
-  // 휴대폰에서 장면마다 글이 차지하는 높이를 재서, 짧은 장면은 글을 내리고 그림을 키운다
-  if (tour) {
-    const room = tour.querySelector('.acts'), bay = tour.querySelector('.bay'), put = (k, v) => tour.style.setProperty(k, v);
-    const gauge = () => {
-      const most = Math.max(...acts.map((a) => a.offsetHeight));
-      tall = acts.map((a) => most - a.offsetHeight);
-      put('--bh', bay.offsetHeight); put('--ah', room.offsetHeight); put('--rw', rigs.offsetWidth); put('--lf', parseFloat(getComputedStyle(room, '::after').height) || 0);
-      slide();
-    };
-    const ro = new ResizeObserver(gauge);
-    [bay, ...acts].forEach((e) => ro.observe(e));
-  }
-  const slide = () => {
-    if (!tall.length) return;
-    const x = clamp(words, 0, tall.length - 1), n = Math.floor(x);
-    tour.style.setProperty('--sl', (tall[n] + ((tall[n + 1] ?? tall[n]) - tall[n]) * (x - n)).toFixed(1));
-  };
-  const setAct = (p) => {
-    const f = stops.slice(1).reduce((n, _, k) => n + clamp((p - 0.02 - k * gap) / span, 0, 1), 0), i = Math.min(last - 1, Math.floor(f)), e = i + smooth(f - i);
-    const u = hop ? Math.min(1, (performance.now() - hop.t0) / 1000) : 1;
-    acts.forEach((a, n) => {
-      const past = hop && u < 0.5, d = (past ? hop.words : e) - n, o = clamp(1 - Math.abs(d) * 2, 0, 1) * (hop ? Math.abs(u * 2 - 1) : 1);
-      a.style.opacity = o.toFixed(3);
-      a.style.transform = `translateY(${(-d * 70).toFixed(1)}px)`;
-      a.style.visibility = o > 0.01 ? 'visible' : 'hidden';
-    });
-    const goal = along(shots, f), at = Math.round(f);
-    spotNow = u < 1 ? between(hop.from, goal, u) : goal;
-    if (u === 1) { hop = null; words = e; slide(); } else { const t = smooth(u), keep = words; words = keep + (e - keep) * t; slide(); words = keep; }
-    pose(rigs, spotNow, stops[at]);
-    const lit = stops[at] === 'earn' || stops[at] === 'paper' ? 'screen' : stops[at];
-    knobs.forEach((a) => { const me = a.hash.slice(1) === lit; a.classList.toggle('on', me); if (me) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
-  };
-  if (tour) tour.addEventListener('click', (e) => {
-    const a = e.target.closest('.stops a, .spot');
-    if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
-    e.preventDefault();
-    const r = tour.getBoundingClientRect(), hh = top.offsetHeight, k = stops.indexOf(a.hash.slice(1)) - 1;
-    hop = { from: spotNow, words, t0: performance.now() };
-    scrollTo({ top: scrollY + r.top - hh + (r.height - innerHeight + hh) * (0.02 + k * gap + (span + gap) / 2), behavior: 'instant' });
-    wake();
-  });
   // 전체 메뉴판에서 세트로 다가가 훑고, 메뉴판 속 보름달로 다가가면 그 달이 금액권의 달이 된다
   const part = (p, a, b) => clamp((p - a) / (b - a), 0, 1), ease = (t) => t * t * (3 - 2 * t);
   const board = (counter) => {
@@ -541,16 +493,13 @@ const boot = () => {
     const goal = items.map((it) => read[it.k](it.el.getBoundingClientRect(), innerHeight, hh));
     items.forEach((it, i) => {
       const [name, v] = goal[i];
-      const leap = hop && it.el === tour;
-      if (!it.soft || leap) it.soft = { x: v, v: 0 };
-      if (leap) moving = true;
+      if (!it.soft) it.soft = { x: v, v: 0 };
       const next = follow(it.soft, v, dt);
       if (it.soft.v !== 0) moving = true;
-      if (next === it.now && !leap) return;
+      if (next === it.now) return;
       it.now = next;
       it.el.style.setProperty(name, next.toFixed(4));
       if (it.el === stage) setStep(next);
-      if (it.el === tour) setAct(next);
       if (boards.has(it.el)) boards.get(it.el).set(next);
     });
     busy = moving;
@@ -558,7 +507,7 @@ const boot = () => {
   };
   const wake = () => { if (!busy) { busy = true; past = performance.now() - 8; requestAnimationFrame(frame); } };
   // 다른 화면으로 건너뛰면 그 자리의 모습으로 바로 맞춘다
-  addEventListener('leap', () => { hop = null; items.forEach((it) => { it.soft = null; }); if (!busy) frame(performance.now()); });
+  addEventListener('leap', () => { items.forEach((it) => { it.soft = null; }); if (!busy) frame(performance.now()); });
   const tracks = [...document.querySelectorAll('.track')];
   const size = () => { tracks.forEach((t) => t.style.setProperty('--w', `${Math.max(0, t.offsetWidth - innerWidth)}px`)); boards.forEach((b) => { b.size(); b.set(); }); wake(); };
   addEventListener('scroll', wake, { passive: true });
@@ -714,7 +663,7 @@ const boot = () => {
   const robot = /bot|crawl|spider|slurp|yeti/i.test(navigator.userAgent);
   const parts = robot ? Promise.resolve(null) : Promise.race([fetch(file).then((r) => (r.ok ? r.json() : null)), new Promise((ok) => { setTimeout(ok, 3000); })]).catch(() => null);
   parts.then((list) => {
-    if (list) join(list);
+    if (list) join(list); else document.documentElement.classList.remove('onescroll');
     hold(boot);
     if (list) steer();
   });
