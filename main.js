@@ -266,9 +266,9 @@ const boot = () => {
   };
   const smooth = (t) => t * t * t * (t * (t * 6 - 15) + 10);
   const view = (rig, key) => {
-    const home = { says: 'voice', repair: 'care' }[key] || key, spot = [...rig.querySelectorAll('.spot')].find((s) => s.hash.slice(1) === home), till = ['earn', 'paper', 'set'].includes(key);
+    const spot = [...rig.querySelectorAll('.spot')].find((s) => s.hash.slice(1) === key), till = ['earn', 'paper', 'set'].includes(key);
     const [x, y, z] = key === 'sale' ? [45, 31.3, 2.9] : till ? [49.3, 25.5, 3.7] : spot ? spot.dataset.cam.split(' ').map(Number) : [50, 50, 1];
-    return { x, y, s: Math.log(z), k: spot || till || key === 'sale' ? 1 : 0, live: ['screen', 'remote', 'sale'].includes(key) || till ? 1 : 0, earn: key === 'earn' ? 1 : 0, paper: key === 'paper' ? 1 : 0, set: key === 'set' ? 1 : 0, sale: key === 'sale' ? 1 : 0, brew: key === 'brew' ? 1 : 0, care: home === 'care' ? 1 : 0, solo: key === 'customer' || key === 'owner' ? 1 : 0 };
+    return { x, y, s: Math.log(z), k: spot || till || key === 'sale' ? 1 : 0, live: ['screen', 'remote', 'sale'].includes(key) || till ? 1 : 0, earn: key === 'earn' ? 1 : 0, paper: key === 'paper' ? 1 : 0, set: key === 'set' ? 1 : 0, sale: key === 'sale' ? 1 : 0, brew: key === 'brew' ? 1 : 0, care: key === 'care' ? 1 : 0, voice: key === 'voice' ? 1 : 0, solo: key === 'customer' || key === 'owner' ? 1 : 0 };
   };
   const late = (n) => Math.max(0, Math.min(1, (n - 0.45) / 0.5));
   const between = (a, b, t) => {
@@ -280,14 +280,14 @@ const boot = () => {
     o.s = a.s + (b.s - a.s) * e - away;
     ['x', 'y'].forEach((q) => { o[q] = b.s >= a.s ? b[q] - (b[q] - a[q]) * (1 - e) * Math.exp(a.s - o.s) : a[q] - (a[q] - b[q]) * e * Math.exp(b.s - o.s); });
     o.k = a.k + (b.k - a.k) * e;
-    ['live', 'brew', 'care', 'solo', 'earn', 'paper', 'set', 'sale'].forEach((q) => { o[q] = a[q] && b[q] ? 1 : Math.max(a[q] * late(1 - e), b[q] * late(e)); });
+    ['live', 'brew', 'care', 'solo', 'earn', 'paper', 'set', 'sale', 'voice'].forEach((q) => { o[q] = a[q] && b[q] ? 1 : Math.max(a[q] * late(1 - e), b[q] * late(e)); });
     return o;
   };
   const along = (views, f) => { const i = Math.min(views.length - 2, Math.max(0, Math.floor(f))); return between(views[i], views[i + 1], Math.max(0, Math.min(1, f - i))); };
   const pose = (rig, v, key) => {
     const z = Math.exp(v.s);
     rig.querySelector('.world').style.transform = `translate(${(50 - v.x * z).toFixed(3)}%,${(50 - v.y * z).toFixed(3)}%) scale(${z.toFixed(4)})`;
-    ['k', 'live', 'brew', 'care', 'solo', 'earn', 'paper', 'set', 'sale'].forEach((q) => rig.parentElement.style.setProperty(`--${q}`, v[q].toFixed(3)));
+    ['k', 'live', 'brew', 'care', 'solo', 'earn', 'paper', 'set', 'sale', 'voice'].forEach((q) => rig.parentElement.style.setProperty(`--${q}`, v[q].toFixed(3)));
     rig.classList.toggle('close', v.k > 0.3);
     if (rig.dataset.at !== key) rig.dataset.at = key;
   };
