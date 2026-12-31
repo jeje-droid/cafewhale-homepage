@@ -20,9 +20,23 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=1231d">
-<link rel="preload" as="fetch" href="flow.json?v=1231d" crossorigin>
+<link rel="stylesheet" href="style.css?v=1231e">
+<link rel="preload" as="fetch" href="flow.json?v=1231e" crossorigin>
 <script>(c=>{c.add("js");matchMedia("(prefers-reduced-motion: reduce)").matches||c.add("motion");/bot|crawl|spider|slurp|yeti/i.test(navigator.userAgent)||c.add("onescroll")})(document.documentElement.classList)</script>
+<script>
+// 방문 집계(구글 애널리틱스). 공개 주소에서만 켜고, 전화 단추를 누른 횟수도 센다
+if (/(^|\.)cafewhale\.com$/.test(location.hostname)) {
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { dataLayer.push(arguments); };
+  gtag('js', new Date());
+  gtag('config', 'G-5X3P1NT31L', { allow_google_signals: false, allow_ad_personalization_signals: false });
+  document.head.append(Object.assign(document.createElement('script'), { async: true, src: 'https://www.googletagmanager.com/gtag/js?id=G-5X3P1NT31L' }));
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[href^="tel:"],a[href^="sms:"]');
+    if (a) gtag('event', a.protocol === 'sms:' ? 'sms_click' : a.closest('.help,footer') ? 'main_call' : 'startup_call');
+  }, true);
+}
+</script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Organization","name":"주식회사 만월경","alternateName":["만월경","카페 만월경","카페, 만월경"],"url":"https://cafewhale.com/","logo":"https://cafewhale.com/assets/icon.png","telephone":"+82-1533-7056","sameAs":["https://blog.naver.com/cafewhale_","https://www.youtube.com/@manwolgyung","https://www.instagram.com/manwolgyung_official/","https://smartstore.naver.com/cafewhale"],"address":{"@type":"PostalAddress","addressCountry":"KR","addressLocality":"서울 서초구","streetAddress":"신반포로47길 5"}}
 </script>
@@ -64,7 +78,7 @@
 <div class="strip" aria-hidden="true"><div>맛볼 가치가 있는 커피 <b>CAFE MANWOLGYUNG</b> 머물 가치가 있는 공간 <b>CAFE MANWOLGYUNG</b> 맛볼 가치가 있는 커피 <b>CAFE MANWOLGYUNG</b> 머물 가치가 있는 공간 <b>CAFE MANWOLGYUNG</b> 맛볼 가치가 있는 커피 <b>CAFE MANWOLGYUNG</b> 머물 가치가 있는 공간 <b>CAFE MANWOLGYUNG</b> 맛볼 가치가 있는 커피 <b>CAFE MANWOLGYUNG</b> 머물 가치가 있는 공간 <b>CAFE MANWOLGYUNG</b> </div><div>맛볼 가치가 있는 커피 <b>CAFE MANWOLGYUNG</b> 머물 가치가 있는 공간 <b>CAFE MANWOLGYUNG</b> 맛볼 가치가 있는 커피 <b>CAFE MANWOLGYUNG</b> 머물 가치가 있는 공간 <b>CAFE MANWOLGYUNG</b> 맛볼 가치가 있는 커피 <b>CAFE MANWOLGYUNG</b> 머물 가치가 있는 공간 <b>CAFE MANWOLGYUNG</b> 맛볼 가치가 있는 커피 <b>CAFE MANWOLGYUNG</b> 머물 가치가 있는 공간 <b>CAFE MANWOLGYUNG</b> </div></div>
 <footer><div class="wrap f1"><img src="assets/wordmark-white.png" width="540" height="111" alt="카페, 만월경"><p><b>ADDRESS</b> 서울특별시 서초구 신반포로47길 5 <span><b>대표전화</b> <a href="tel:15337056">1533-7056</a></span></p>
 <ul><li><a href="https://blog.naver.com/cafewhale_" target="_blank" rel="noopener">블로그</a></li><li><a href="https://www.youtube.com/@manwolgyung" target="_blank" rel="noopener">유튜브</a></li><li><a href="https://www.instagram.com/manwolgyung_official/" target="_blank" rel="noopener">인스타그램</a></li></ul></div>
-<div class="wrap f2"><p><span><b>법인명</b> 주식회사 만월경</span><span><b>대표이사</b> 김재환</span><span><b>사업자등록번호</b> 126-88-02521</span></p><p class="copy">© MANWOLGYUNG</p></div></footer>
-<script src="main.js?v=1231d" onerror="document.documentElement.classList.remove('motion','onescroll')"></script>
+<div class="wrap f2"><p><span><b>법인명</b> 주식회사 만월경</span><span><b>대표이사</b> 김재환</span><span><b>사업자등록번호</b> 126-88-02521</span></p><p class="copy">방문자 수를 세기 위해 구글 애널리틱스 쿠키를 씁니다. 이름과 연락처는 모으지 않으며, 브라우저 설정에서 쿠키를 끌 수 있습니다.</p><p class="copy">© MANWOLGYUNG</p></div></footer>
+<script src="main.js?v=1231e" onerror="document.documentElement.classList.remove('motion','onescroll')"></script>
 </body>
 </html>
