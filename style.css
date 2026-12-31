@@ -671,14 +671,17 @@ figure{margin:0}blockquote{margin:0}cite{font-style:normal}
 .flow li:nth-child(2){animation-delay:1.5s}.flow li:nth-child(3){animation-delay:3s}.flow li:nth-child(4){animation-delay:4.5s}
 
 /* 첫 화면: 스크롤을 따라 머신, 점주 휴대폰, 고객 휴대폰으로 */
-.show{position:relative;background:var(--sea);color:#fff}
-.show .stick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);min-height:calc(100svh - var(--hh) - var(--cta))}
+.show{position:relative;margin-top:clamp(64px,8vw,150px);background:var(--sea);color:#fff}
+.show .stick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
 .show .bay{min-height:560px}
 .acts{display:grid;align-items:center;padding:60px 24px 60px clamp(24px,8vw,150px)}
 .acts article{padding:30px 0}
 .acts h2{font-size:clamp(28px,3.3vw,56px);line-height:1.3}.acts h2+p{max-width:27em;margin-top:22px}
 .acts .pill{margin-top:32px;color:var(--ink)}
 .acts .en small{margin-left:8px}
+.motion .show{height:911vh}
+.motion .show .bay{min-height:0}
+.motion .acts article{grid-area:1/1;opacity:0;visibility:hidden}
 .main{position:relative;display:grid;align-items:center;min-height:calc(100svh - var(--hh) - var(--cta));overflow:hidden;color:#fff;background:#0a0f29}
 .reel{position:absolute;inset:0;overflow:hidden;isolation:isolate}
 .rl{position:absolute;inset:0;overflow:hidden;background:#0a0f29}.rl+.rl{visibility:hidden}.rl video,.rl canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:none;pointer-events:none}.rl .near{height:100%;will-change:transform}
@@ -773,6 +776,7 @@ figure{margin:0}blockquote{margin:0}cite{font-style:normal}
   .show .stick{grid-template-columns:1fr;grid-template-rows:auto auto}
   .show .bay{order:-1;min-height:0;height:min(100vw,60svh)}
   .acts{padding:10px 24px 40px;align-items:start}.acts article{padding:22px 0}.acts h2+p{margin-top:14px}.acts .pill{margin-top:22px}
+  .motion .show .stick{grid-template-rows:minmax(0,1fr) auto}.motion .show .bay{height:auto}
   .qa .wrap{grid-template-columns:1fr}.qa header{position:static}
 }
 @media(max-width:720px){
@@ -825,6 +829,7 @@ figure{margin:0}blockquote{margin:0}cite{font-style:normal}
 .main .go .pill:first-child{background:var(--moon)}.main .go .pill:first-child:hover{background:#fff}
 @media(max-width:900px) and (min-aspect-ratio:4/3){.lab{--bay:calc(100svh - var(--hh) - var(--cta));grid-template-columns:1fr 1.15fr}.pane{min-height:calc(100svh - var(--hh) - var(--cta));scroll-margin-top:calc(var(--hh) - 100px)}}
 /* 첫 화면에서 이어지는 칸과 다음 화면 */
+.door+.show{margin-top:0}
 .door h2{font-size:clamp(31px,4.2vw,72px);line-height:1.28}
 .whale .pill{margin-top:32px;color:var(--ink)}
 .page-index .rail h2{margin-bottom:22px}.page-index .rail h2+.pill{align-self:flex-start;margin:0 0 34px max(24px,(100% - 1390px)/2);background:var(--sea);color:#fff}.page-index .rail h2+.pill:hover{background:var(--moon);color:var(--ink)}
@@ -858,8 +863,16 @@ figure{margin:0}blockquote{margin:0}cite{font-style:normal}
 .haze{position:absolute;inset:0;z-index:3;pointer-events:none}
 
 /* 첫 화면 머신 구간의 번호 일곱 개. 지금 보는 번호가 켜진다 */
+.stops{display:none}
+.motion .stops{display:flex;gap:10px;align-self:end}
+.stops a{display:grid;place-items:center;width:44px;height:44px;border:1.5px solid #ffffff4d;border-radius:50%;color:#d5dcee;font:700 15px/1 var(--head);transition:background .35s,color .35s,border-color .35s}
+.stops a:hover{border-color:var(--moon)}.stops a.on{background:var(--moon);border-color:var(--moon);color:var(--ink)}
+.motion .acts{grid-template-rows:minmax(0,1fr) auto}
+.show .letter{max-width:min(540px,62cqw)}
 .world .body{opacity:calc(1 - var(--solo,0))}
 .acts p{text-wrap:pretty;word-break:keep-all}
+@media(max-width:900px),(max-aspect-ratio:1/1){.motion .acts{grid-template-rows:auto auto}.motion .stops{grid-area:1/1;align-self:start;gap:6px;margin-bottom:4px}.motion .acts article{grid-area:2/1}.stops a{width:36px;height:36px;font-size:14px}}
+@media(max-width:900px),(max-aspect-ratio:1/1){.show .letter{max-width:min(540px,92%);bottom:19%}}
 @media(max-width:720px) and (max-height:720px){.acts{padding-bottom:12px}.acts article{padding:12px 0}.acts h2+p{margin-top:10px}.acts .pill{margin-top:14px}.acts .en{margin-bottom:8px}}
 
 /* 세트메뉴, 금액권, 점주 프로모션 */
@@ -885,7 +898,8 @@ figure{margin:0}blockquote{margin:0}cite{font-style:normal}
 .sell dl{margin:auto 0 0;padding-top:28px}.sell dl div{padding:20px 0;border-top:1px solid #cfd5ea}.sell dt{font-weight:700;font-size:19px}.sell dd{margin:6px 0 0;word-break:keep-all}
 @media(max-width:860px){.sell .wrap>div{grid-template-columns:1fr}}
 
-@media(max-width:560px){.acts .en{margin-bottom:8px}.acts h2+p,.acts .gauge+p{margin-top:10px!important}.acts .gauge{margin-top:10px}.acts .gauge dd{font-size:28px}.acts .pill{margin-top:14px}}
+@media(max-width:560px){.motion .acts{padding-bottom:14px}.motion .acts article{padding:12px 0 0}.acts .en{margin-bottom:8px}.acts h2+p,.acts .gauge+p{margin-top:10px!important}.acts .gauge{margin-top:10px}.acts .gauge dd{font-size:28px}.acts .pill{margin-top:14px}}
+@media(max-width:560px) and (max-height:720px){.acts .gauge+p{display:none}.acts .pill{min-height:40px;margin-top:12px;padding-block:7px}.motion .acts article{padding-top:8px}}
 /* 머신 앱의 번호 적립 창과 영수증 창. 실제 앱처럼 주문 화면 위에 뜬다 */
 .tills{position:absolute;left:14.9%;top:11.8%;width:71.6%;height:21.2%;overflow:hidden;visibility:hidden}
 .motion .tills{visibility:visible}
@@ -925,6 +939,7 @@ figure{margin:0}blockquote{margin:0}cite{font-style:normal}
 .gauge{display:flex;gap:clamp(22px,2.6vw,48px);margin:26px 0 0}
 .gauge dt{font-size:15px;color:#d5dcee}.gauge dd{margin:4px 0 0;font:700 clamp(34px,3.5vw,60px)/1.15 var(--head);letter-spacing:-.03em;color:var(--moon);white-space:nowrap}
 .gauge small{margin-left:3px;font-size:.55em}
+.acts .gauge+p{max-width:27em;margin-top:18px}.acts .basis{font-size:14px;line-height:1.6;color:#bcc5dd}
 
 /* 전체 메뉴판, 세트, 금액권이 한 화면에서 이어진다. 움직임을 끈 기기에서는 위아래로 놓는다 */
 .counter{position:relative;background:var(--sea);color:#fff}
@@ -989,13 +1004,17 @@ figure{margin:0}blockquote{margin:0}cite{font-style:normal}
 .basis span{display:inline-block}
 /* 폴드와 가로로 눕힌 휴대폰: 글은 왼쪽, 그림은 오른쪽 */
 @media(max-width:900px) and (min-aspect-ratio:1/1){
+  .motion .show .stick{grid-template:minmax(0,1fr)/minmax(0,1fr) minmax(0,1.1fr)}
+  .motion .show .bay{order:0;height:100%}
   .praise{grid-template:minmax(0,1fr)/minmax(0,1fr) minmax(0,1.1fr)}.praise .bay{order:0;min-height:0}.say{padding:20px 24px}
-  .show .stick{grid-template:minmax(0,1fr)/minmax(0,1fr) minmax(0,1.1fr)}.show .bay{order:0;height:100%}.acts{align-items:center;padding:20px 24px}
-  .show .bay::after{background:linear-gradient(90deg,var(--sea),#0a0f2900 3%)}
-  .praise .bay{--side:11%}.yum b{font-size:clamp(56px,11cqw,92px)}
+  .motion .show .acts{grid-template-rows:minmax(0,1fr) auto;align-items:center;padding:20px 24px}
+  .motion .show .stops{grid-area:2/1;align-self:end;margin:0}.motion .show .acts article{grid-area:1/1;padding:0}
+  .show .bay::after{background:linear-gradient(90deg,var(--sea),#0a0f2900 calc(3% + var(--k,0)*17%))}
+  .praise .bay{--side:11%}.yum b{font-size:clamp(56px,11cqw,92px)}.show .letter{bottom:7%}
 }
 @media(max-height:520px) and (min-aspect-ratio:1/1){
   .say{padding:6px 24px}.say .yum{font-size:17px}.say .basis{margin-top:6px;font-size:11px}
+  .motion .show .acts{padding:6px 24px}.stops a{width:28px;height:28px;font-size:12px}
   .acts h2,.counter h2{font-size:21px}.acts .en,.counter .en{margin-bottom:4px;font-size:13px!important}.acts h2+p,.counter h2+p{margin-top:8px;font-size:14px;line-height:1.5}
   .acts .pill{min-height:36px;margin-top:10px;padding-block:6px;font-size:14px}.yum b{font-size:52px}
   .gauge{margin-top:8px}.gauge dt{font-size:12px}.gauge dd{font-size:25px}.acts .gauge+p:not(.basis){display:none}.acts .basis{margin-top:6px!important;font-size:11px}
@@ -1041,8 +1060,23 @@ figure{margin:0}blockquote{margin:0}cite{font-style:normal}
 @media(max-width:900px) and (max-aspect-ratio:1/1){.praise .heard{inset:2px 0}.praise .bay::after{background:linear-gradient(var(--sea) 4px,#0a0f29bb 7%,#0a0f2900 24%,#0a0f2900 76%,#0a0f29bb 93%,var(--sea) calc(100% - 4px))}}
 @media(max-width:900px) and (max-aspect-ratio:1/1){.track img{height:min(50svh,76vw);max-width:84vw}.track img:nth-child(even){border-radius:18px 64px 18px 64px}}
 /* 휴대폰 머신 장면: 장면마다 글 길이만큼만 쓰고 나머지는 그림이 채운다. 창업문의가 나오면(--up) 글이 그만큼 올라가 가리지 않는다. 숫자는 main.js가 잰다 */
+@property --up{syntax:"<number>";inherits:true;initial-value:0}
+@media(max-width:900px) and (max-aspect-ratio:1/1){
+  .motion .show{--lift:calc(100lvh - 100svh + 54px)}
+  .motion .show .stick{height:calc(100lvh - var(--hh))}
+  .motion .show .bay{grid-area:1/1/3/2}
+  .show .bay::after{background:none}
+  .motion .show .acts{position:relative;z-index:6;grid-area:2/1;padding:6px 24px 26px;background:var(--sea);transform:translateY(calc(var(--sl,0)*1px - var(--up)*var(--lift)))}
+  .show .acts::before{content:"";position:absolute;inset:auto 0 calc(100% - 1px);height:44px;background:linear-gradient(#0a0f2900,var(--sea));pointer-events:none}
+  .show .acts::after{content:"";position:absolute;inset:calc(100% - 1px) 0 auto;height:var(--lift);background:var(--sea)}
+  .show :is(.acts,.rig,.letter){--up:1;--vis:calc(var(--bh,1) - var(--ah,0) + var(--sl,0) - var(--up)*var(--lf,54));transition:--up .35s cubic-bezier(.3,.7,.2,1)}
+  html:has(.quick.down) .show :is(.acts,.rig,.letter){--up:0}
+  .show .rig{transform:translateY(calc((var(--vis) - var(--bh,1))*.5px)) scale(min(1,var(--vis)*.96/var(--rw,1)))}
+  .show .letter{bottom:calc((var(--bh,1) - var(--vis))*1px + 30px)}
+}
 /* 사파리가 확대 전 크기로 그려 흐려지지 않게, 결제 창은 원래 크기로 그린 뒤 줄인다 */
 .slip{will-change:transform}
+@media(max-width:900px) and (max-aspect-ratio:1/1){.show .rig.close .body{filter:none}}
 /* 창업 첫 화면: 창업문의 단추가 아래 안내문을 가리지 않게 글을 위로 붙인다 */
 @media(max-width:560px){.page-franchise .door{align-items:start}.page-franchise .door .wrap{padding:22px 0 70px}.page-franchise .door small{margin-top:14px;font-size:13px;line-height:1.55}.page-franchise .door p{gap:10px;margin-top:20px}}
 /* 여섯 화면을 한 스크롤로 이을 때는 첫 화면에 이미 나온 창업 안내를 창업에서 되풀이하지 않는다. 화면이 따로 열리는 경우(검색 로봇 등)에는 그대로 보인다 */
