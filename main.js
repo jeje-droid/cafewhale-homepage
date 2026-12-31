@@ -266,9 +266,9 @@ const boot = () => {
   };
   const smooth = (t) => t * t * t * (t * (t * 6 - 15) + 10);
   const view = (rig, key) => {
-    const spot = [...rig.querySelectorAll('.spot')].find((s) => s.hash.slice(1) === key), till = key === 'earn' || key === 'paper';
-    const [x, y, z] = till ? [49.3, 25.5, 3.7] : spot ? spot.dataset.cam.split(' ').map(Number) : [50, 50, 1];
-    return { x, y, s: Math.log(z), k: spot || till ? 1 : 0, live: key === 'screen' || key === 'remote' || till ? 1 : 0, earn: key === 'earn' ? 1 : 0, paper: key === 'paper' ? 1 : 0, brew: key === 'brew' ? 1 : 0, care: key === 'care' ? 1 : 0, solo: key === 'customer' || key === 'owner' ? 1 : 0 };
+    const home = { says: 'voice', repair: 'care' }[key] || key, spot = [...rig.querySelectorAll('.spot')].find((s) => s.hash.slice(1) === home), till = ['earn', 'paper', 'set'].includes(key);
+    const [x, y, z] = key === 'sale' ? [45, 31.3, 2.9] : till ? [49.3, 25.5, 3.7] : spot ? spot.dataset.cam.split(' ').map(Number) : [50, 50, 1];
+    return { x, y, s: Math.log(z), k: spot || till || key === 'sale' ? 1 : 0, live: ['screen', 'remote', 'sale'].includes(key) || till ? 1 : 0, earn: key === 'earn' ? 1 : 0, paper: key === 'paper' ? 1 : 0, set: key === 'set' ? 1 : 0, sale: key === 'sale' ? 1 : 0, brew: key === 'brew' ? 1 : 0, care: home === 'care' ? 1 : 0, solo: key === 'customer' || key === 'owner' ? 1 : 0 };
   };
   const late = (n) => Math.max(0, Math.min(1, (n - 0.45) / 0.5));
   const between = (a, b, t) => {
@@ -280,14 +280,14 @@ const boot = () => {
     o.s = a.s + (b.s - a.s) * e - away;
     ['x', 'y'].forEach((q) => { o[q] = b.s >= a.s ? b[q] - (b[q] - a[q]) * (1 - e) * Math.exp(a.s - o.s) : a[q] - (a[q] - b[q]) * e * Math.exp(b.s - o.s); });
     o.k = a.k + (b.k - a.k) * e;
-    ['live', 'brew', 'care', 'solo', 'earn', 'paper'].forEach((q) => { o[q] = a[q] && b[q] ? 1 : Math.max(a[q] * late(1 - e), b[q] * late(e)); });
+    ['live', 'brew', 'care', 'solo', 'earn', 'paper', 'set', 'sale'].forEach((q) => { o[q] = a[q] && b[q] ? 1 : Math.max(a[q] * late(1 - e), b[q] * late(e)); });
     return o;
   };
   const along = (views, f) => { const i = Math.min(views.length - 2, Math.max(0, Math.floor(f))); return between(views[i], views[i + 1], Math.max(0, Math.min(1, f - i))); };
   const pose = (rig, v, key) => {
     const z = Math.exp(v.s);
     rig.querySelector('.world').style.transform = `translate(${(50 - v.x * z).toFixed(3)}%,${(50 - v.y * z).toFixed(3)}%) scale(${z.toFixed(4)})`;
-    ['k', 'live', 'brew', 'care', 'solo', 'earn', 'paper'].forEach((q) => rig.parentElement.style.setProperty(`--${q}`, v[q].toFixed(3)));
+    ['k', 'live', 'brew', 'care', 'solo', 'earn', 'paper', 'set', 'sale'].forEach((q) => rig.parentElement.style.setProperty(`--${q}`, v[q].toFixed(3)));
     rig.classList.toggle('close', v.k > 0.3);
     if (rig.dataset.at !== key) rig.dataset.at = key;
   };
@@ -315,49 +315,6 @@ const boot = () => {
     // 가까이 왔을 때 사진을 받고, 보일 때만 흐른다
     new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); slope.querySelectorAll('img').forEach((i) => { i.loading = 'eager'; }); } }, { rootMargin: '900px' }).observe(slope.parentElement);
     new IntersectionObserver((es) => slope.classList.toggle('flow-on', es[es.length - 1].isIntersecting)).observe(slope.parentElement);
-  }
-  // 머신과 앱: 설명을 내리고 올리는 만큼 머신의 시점과 글의 밝기가 따라간다. 번호를 누르면 그곳으로 바로 다가간다
-  const lab = document.getElementById('lab');
-  if (lab) {
-    const rig = lab.querySelector('.rig'), bay = lab.querySelector('.bay'), panes = [...lab.querySelectorAll('.pane')], views = panes.map((p) => view(rig, p.id));
-    const where = () => {
-      const b = bay.getBoundingClientRect(), beside = b.width < lab.clientWidth * 0.9;
-      const from = innerHeight * 0.92, to = beside ? innerHeight * 0.3 : b.bottom + (innerHeight - b.bottom) * 0.12;
-      let f = 0;
-      panes.forEach((p, i) => { if (i) f += Math.max(0, Math.min(1, (from - p.getBoundingClientRect().top) / (from - to))); });
-      return f;
-    };
-    let f = null, soft = null, last = 0, run = false, now = null, fly = null;
-    const flyTo = (i) => { if (i >= 0) { fly = { i, from: now, t0: performance.now() }; wake(); } };
-    const tick = (time) => {
-      const goal = where(), dt = Math.min(0.1, (time - last) / 1000);
-      last = time;
-      if (!soft || calm) soft = { x: goal, v: 0 };
-      f = follow(soft, goal, Math.max(0.001, dt));
-      const seen = calm ? Math.round(f) : f;
-      panes.forEach((p, i) => p.style.setProperty('--on', Math.max(0, Math.min(1, 1.25 - Math.abs(seen - i) * 1.25)).toFixed(3)));
-      let at = Math.round(seen);
-      if (fly) {
-        const u = calm || !fly.from ? 1 : Math.min(1, (time - fly.t0) / 1100);
-        now = u < 1 ? between(fly.from, views[fly.i], u) : views[fly.i];
-        at = fly.i;
-        // 고른 칸에 닿으면 다시 스크롤에 맡긴다
-        if (u === 1 && (Math.abs(f - fly.i) < 0.01 || time - fly.t0 > 2500)) fly = null;
-      } else now = along(views, seen);
-      pose(rig, now, panes[at].id);
-      run = !!fly || f !== goal || soft.v !== 0;
-      if (run) requestAnimationFrame(tick);
-    };
-    const wake = () => { if (!run) { run = true; last = performance.now(); requestAnimationFrame(tick); } };
-    lab.addEventListener('click', (e) => { const a = e.target.closest('a[href*="#"]'); if (a) flyTo(panes.findIndex((p) => `#${p.id}` === a.hash)); });
-    ['wheel', 'touchmove'].forEach((n) => addEventListener(n, () => { if (fly && fly.from) { fly = null; } }, { passive: true }));
-    addEventListener('scroll', wake, { passive: true });
-    addEventListener('resize', wake);
-    ready(rig);
-    const land = () => { soft = null; fly = null; now = null; flyTo(panes.findIndex((p) => `#${p.id}` === location.hash)); wake(); };
-    addEventListener('leap', land);
-    land();
-    tick(performance.now());
   }
   document.querySelectorAll('[data-app=now]').forEach((box) => new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); embed(box); } }, { rootMargin: '400px' }).observe(box));
   const wideApp = document.querySelector('.wide-app');
@@ -416,9 +373,9 @@ const boot = () => {
     scrollTo({ top: scrollY + r.top - top.offsetHeight + (r.height - innerHeight + top.offsetHeight) * (i + 0.5) / 3, behavior: 'smooth' });
   }));
   const tour = document.querySelector('.show');
-  const acts = tour ? [...tour.querySelectorAll('.acts article')] : [], rigs = tour && tour.querySelector('.rig'), stops = ['all', ...(tour ? [...tour.querySelectorAll('.stops a')].flatMap((a) => (a.hash === '#screen' ? ['screen', 'earn', 'paper'] : a.hash.slice(1))) : [])], shots = tour ? stops.map((k) => view(rigs, k)) : [];
+  const acts = tour ? [...tour.querySelectorAll('.acts article')] : [], rigs = tour && tour.querySelector('.rig'), stops = acts.map((a) => a.dataset.at), shots = tour ? stops.map((k) => view(rigs, k)) : [];
   if (tour) ready(rigs);
-  // 번호 일곱 개를 차례로 지난다. 1번은 주문, 포인트 적립, 영수증 세 구간이다. 번호를 누르면 사이를 건너뛰고 바로 다가간다
+  // 번호 일곱 개를 차례로 지난다. 한 번호가 여러 장면을 갖기도 한다(1번은 주문, 포인트, 영수증, 세트 추천, 시간대 추천). 번호를 누르면 사이를 건너뛰고 바로 다가간다
   const last = stops.length - 1, gap = 0.964 / Math.max(1, last), span = gap * 0.8, knobs = tour ? [...tour.querySelectorAll('.stops a')] : [];
   let hop = null, spotNow = null, words = 0, tall = [];
   // 휴대폰에서 장면마다 글이 차지하는 높이를 재서, 짧은 장면은 글을 내리고 그림을 키운다
@@ -451,7 +408,7 @@ const boot = () => {
     spotNow = u < 1 ? between(hop.from, goal, u) : goal;
     if (u === 1) { hop = null; words = e; slide(); } else { const t = smooth(u), keep = words; words = keep + (e - keep) * t; slide(); words = keep; }
     pose(rigs, spotNow, stops[at]);
-    const lit = stops[at] === 'earn' || stops[at] === 'paper' ? 'screen' : stops[at];
+    const lit = acts[at].dataset.no;
     knobs.forEach((a) => { const me = a.hash.slice(1) === lit; a.classList.toggle('on', me); if (me) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
   };
   if (tour) tour.addEventListener('click', (e) => {
@@ -582,7 +539,7 @@ const boot = () => {
 // 여섯 화면을 위쪽 메뉴 순서대로 한 스크롤에 잇는다. 어느 주소로 들어와도 올리면 앞 화면, 내리면 다음 화면이 나온다
 // 검색 로봇과 조각을 받지 못한 기기에는 화면마다 따로 있는 원래 구성을 보여 준다
 (() => {
-  const main = document.getElementById('main'), own = main.querySelector('.page'), top = document.querySelector('.top'), root = document.documentElement;
+  const main = document.getElementById('main'), had = [...main.children].map((p) => p.dataset.page), own = main.querySelector('.page'), top = document.querySelector('.top'), root = document.documentElement;
   const file = `flow.json${new URL(document.currentScript.src).search}`;
   const go = (y) => scrollTo({ top: y, behavior: 'instant' });
   const hold = (act) => { const y = own.getBoundingClientRect().top; act(); go(scrollY + own.getBoundingClientRect().top - y); };
@@ -591,7 +548,7 @@ const boot = () => {
     const before = document.createDocumentFragment(), after = document.createDocumentFragment();
     let seen = false;
     parts.forEach(({ page, html }) => {
-      if (page === own.dataset.page) { seen = true; return; }
+      if (had.includes(page)) { seen = true; return; }
       const t = document.createElement('template');
       t.innerHTML = html;
       t.content.querySelectorAll('img').forEach((i) => { i.loading = 'lazy'; });
@@ -663,7 +620,7 @@ const boot = () => {
       const p = byKey(keyOf(location.pathname)) || own;
       clearTimeout(wait);
       enter(p);
-      leap(() => { if (e.state?.mark) back(e.state.mark); else p.scrollIntoView({ behavior: 'instant' }); });
+      leap(() => { if (e.state?.mark) back(e.state.mark); else ((location.hash && p.querySelector(`#${CSS.escape(location.hash.slice(1))}`)) || p).scrollIntoView({ behavior: 'instant' }); });
     });
     addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(look); } }, { passive: true });
     addEventListener('pagehide', save);
@@ -691,7 +648,7 @@ const boot = () => {
       document.body.append(js);
     }, { rootMargin: '1200px' }).observe(byKey('stores'));
 
-    const m = history.state?.mark, spot = location.hash && own.querySelector(`#${CSS.escape(location.hash.slice(1))}`);
+    const m = history.state?.mark, spot = location.hash && main.querySelector(`#${CSS.escape(location.hash.slice(1))}`);
     const land = () => {
       if (m) back(m);
       else if (spot) spot.scrollIntoView({ behavior: 'instant' });
