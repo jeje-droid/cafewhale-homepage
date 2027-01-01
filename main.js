@@ -668,7 +668,7 @@ const boot = () => {
     acts.forEach((n) => addEventListener(n, free, { capture: true, passive: true }));
   };
 
-  const robot = /bot|crawl|spider|slurp|yeti/i.test(navigator.userAgent);
+  const robot = own.hasAttribute('data-solo') || /bot|crawl|spider|slurp|yeti/i.test(navigator.userAgent);
   const parts = robot ? Promise.resolve(null) : Promise.race([fetch(file).then((r) => (r.ok ? r.json() : null)), new Promise((ok) => { setTimeout(ok, 3000); })]).catch(() => null);
   parts.then((list) => {
     if (list) join(list); else document.documentElement.classList.remove('onescroll');

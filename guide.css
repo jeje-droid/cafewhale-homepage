@@ -1,0 +1,39 @@
+/* 창업 가이드. 기본 모양은 style.css를 함께 쓴다 */
+.page-guide{padding-bottom:clamp(60px,6vw,110px)}
+.g-post{width:min(780px,100% - 48px);margin-inline:auto;padding-top:clamp(36px,4.4vw,76px)}
+.g-trail{display:flex;gap:10px;font-size:15px;color:#565c73}.g-trail a+a::before{content:"";display:inline-block;width:6px;height:6px;margin:0 12px 2px 2px;border:solid currentColor;border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}.g-trail a:hover{color:var(--ink);text-decoration:underline}
+.g-post h1{margin-top:18px;font-size:clamp(29px,3.2vw,48px);font-weight:700;line-height:1.32;text-wrap:balance}
+.g-when{margin-top:16px;font-size:15px;color:#565c73}.g-when time{margin-left:8px}
+.g-answer{margin-top:clamp(22px,2.4vw,34px);padding:clamp(20px,2.2vw,30px);border-radius:18px;background:var(--cream);font-size:clamp(17px,1.3vw,20px);font-weight:600;line-height:1.7}
+.g-lead{width:100%;max-height:440px;margin-top:22px;border-radius:18px;object-fit:cover}.g-lead.tall{width:auto;height:420px;margin-inline:auto;object-fit:contain}
+.g-post section{margin-top:clamp(48px,4.6vw,76px);scroll-margin-top:110px}
+.g-post section h2{font-size:clamp(22px,1.9vw,30px);font-weight:700}
+.g-post section>p,.g-post section>ul:not([class]),.g-post section>ol:not([class]),.g-post .g-tb{margin-top:16px}
+.g-post section>ul:not([class]),.g-post section>ol:not([class]){padding-left:22px}.g-post section>ul:not([class]){list-style:disc}.g-post section>:is(ul,ol):not([class]) li{padding:4px 0 4px 4px}.g-post section>:is(ul,ol):not([class]) li::marker{color:#a97b00;font-weight:700}
+.g-post section p a,.g-from a{text-decoration:underline;text-underline-offset:3px}
+.g-tb table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.55;font-variant-numeric:tabular-nums}
+.g-tb th,.g-tb td{padding:14px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.g-tb thead th{background:var(--sea);color:#fff;border:0;font-weight:600}.g-tb tbody th{width:32%;font-weight:600}.g-tb small{display:block;margin-top:3px;font-size:14px;font-weight:400;color:#565c73}
+.g-tb .two td,.g-tb .two thead th+th{text-align:right;white-space:nowrap}.g-tb .two tbody th{width:auto}
+.g-tb tfoot th,.g-tb tfoot td{background:var(--moon);border:0;font:700 17px/1.4 var(--head);padding-block:18px}
+.unit{text-align:right;font-size:14px;color:#565c73}
+.g-post .free{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}.g-post .free li{display:block;padding:18px 10px;border:0;border-radius:14px;background:var(--mist);color:var(--ink);text-align:center;font-size:15px}.g-post .free b{display:block;margin:4px 0 0;font:700 21px/1.3 var(--head);color:var(--ink)}
+.g-calc{margin-top:18px;padding:clamp(20px,2.6vw,36px);border-radius:20px;background:var(--sea);color:#fff}
+.g-calc fieldset{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;padding:0;border:0}.g-calc legend{margin-bottom:8px;padding:0;font-size:15px;color:#c9cde0}
+.g-calc label{position:relative;cursor:pointer}.g-calc input{position:absolute;inset:0;opacity:0;cursor:pointer}.g-calc label span{display:block;padding:12px 18px;border:1.5px solid #ffffff73;border-radius:24px;font-size:16px;line-height:1.3;font-weight:600}.g-calc input:checked+span{border-color:var(--moon);background:var(--moon);color:var(--ink)}.g-calc input:focus-visible+span{outline:3px solid #7ea6ff;outline-offset:3px}
+.g-calc output{display:block;margin-top:26px;font:500 clamp(20px,2vw,28px)/1.2 var(--head)}.g-calc output b{font-size:clamp(36px,5vw,62px);letter-spacing:-.03em;font-variant-numeric:tabular-nums}.g-calc small{display:block;margin-top:12px;font-size:14px;line-height:1.6;color:#c9cde0}
+.g-photo{display:grid;grid-template-columns:repeat(5,1fr);gap:20px 14px;margin:18px 0 0;padding:0;list-style:none;counter-reset:n}.g-photo li{counter-increment:n;font-size:15px;line-height:1.45;text-align:center}.g-photo img{width:100%;border-radius:50%}.g-photo b{display:block;margin-top:8px;font-weight:600}.g-photo b::before{content:counter(n) ". "}
+.g-memo{columns:3;column-gap:18px;margin-top:20px}.g-memo li{break-inside:avoid;margin-bottom:22px}.g-memo img{width:100%;border-radius:8px}.g-memo p{margin-top:8px;font-size:14px;line-height:1.5;color:#565c73}
+.g-post .quotes{gap:12px;margin-top:18px}.g-post .quotes li{padding:22px 20px}.g-post .quotes blockquote{margin:0;font-size:16px}
+.g-from{padding-top:24px;border-top:1px solid var(--line)}.g-post .g-from h2{font-size:17px}.g-from ul:not([class]){font-size:15px;color:#565c73}
+.g-talk{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;width:min(780px,100% - 48px);margin:clamp(48px,4.6vw,76px) auto 0;padding:clamp(22px,2.6vw,34px);border-radius:20px;background:var(--mist);font-size:18px;font-weight:600}.g-talk .pill{background:var(--moon)}.g-talk .pill:hover{background:var(--sea);color:#fff}
+.g-cards{width:min(1080px,100% - 48px);margin:clamp(52px,5vw,84px) auto 0}.g-cards h2{font-size:clamp(21px,1.8vw,28px);font-weight:700}.g-cards>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:24px 20px;margin-top:18px}
+.g-cards img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:14px}.g-cards b{display:block;margin-top:12px;font-size:17px;line-height:1.5}.g-cards a:hover b{text-decoration:underline;text-underline-offset:4px}
+.g-hub .g-answer{padding:0;background:none;font-weight:400}
+.g-hub,.g-hub~.g-talk{width:min(1080px,100% - 48px)}
+@media(max-width:640px){
+ .g-tb th,.g-tb td{padding:12px 8px}.g-tb table{font-size:15px}.g-tb .two{font-size:14px}.g-tb .two th,.g-tb .two td{padding:12px 5px}.g-tb tfoot th,.g-tb tfoot td{font-size:15px}
+ .g-post .free{grid-template-columns:1fr 1fr}.g-photo{grid-template-columns:repeat(2,1fr)}.g-photo img{width:62%;margin-inline:auto}.g-memo{columns:2;column-gap:12px}.g-post .quotes{grid-template-columns:1fr}
+ .g-cards>div{grid-template-columns:1fr}.g-cards a{display:grid;grid-template-columns:112px 1fr;gap:14px;align-items:center}.g-cards b{margin:0;font-size:16px}.g-talk .pill{width:100%}
+}
+.g-cards img[src*="machine.jpg"]{object-position:50% 9%}
